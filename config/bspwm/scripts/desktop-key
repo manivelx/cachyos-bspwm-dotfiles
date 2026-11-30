@@ -1,0 +1,12 @@
+#!/bin/bash
+# desktop-key focus|move N; add a numbered workspace only when absent.
+action="$1"; n="$2"
+[[ "$n" =~ ^[1-9]$ ]] || exit 2
+if ! bspc query -D --names -m focused 2>/dev/null | grep -Fxq -- "$n"; then
+  bspc monitor -a "$n" >/dev/null 2>&1 || exit 1
+fi
+case "$action" in
+  focus) bspc desktop -f "$n" ;;
+  move)  bspc node -d "$n" --follow ;;
+  *) exit 2 ;;
+esac

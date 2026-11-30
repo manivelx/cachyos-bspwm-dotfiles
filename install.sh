@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+HOME_DIR="${HOME:?HOME is not set}"
+STATE="$HOME_DIR/.local/state/cachyos-bspwm-dotfiles"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+MODE="dry-run"
+WITH_PACKAGES=1
+WITH_SDDM_ORBITAL=1
+
+usage() {
+  cat <<'USAGE'
+CachyOS BSPWM dotfiles installer
+
+Usage:
+  bash install.sh                 Show the planned changes (default)
+  bash install.sh --apply         Install packages, back up conflicts, link configs
+  bash install.sh --rollback      Undo managed links and restore latest backups
+  bash install.sh --apply --no-packages
+  bash install.sh --apply --no-orbital-sddm
+  bash install.sh --help
+
+Backups are retained under ~/.local/state/cachyos-bspwm-dotfiles/backups.
+The installer does not edit boot, kernel, GPU driver, GRUB, EDID, or SDDM.
+USAGE
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --apply) MODE=apply ;;
+    --rollback) MODE=rollback ;;
+    --dry-run) MODE=dry-run ;;
+    --no-packages) WITH_PACKAGES=0 ;;
+    --orbital-sddm) WITH_SDDM_ORBITAL=1 ;;
+    --no-orbital-sddm) WITH_SDDM_ORBITAL=0 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+manifest="$STATE/manifest.tsv"
+latest="$STATE/latest-manifest"
+
+if [[ "$MODE" == rollback ]]; then
+  [[ -r "$latest" ]] || { echo "No install record found at $STATE"; exit 1; }
+  manifest="$(<"$latest")"
+  [[ -r "$manifest" ]] || { echo "Install record is missing: $manifest"; exit 1; }
+  while IFS=$'\t' read -r dest src; do
+    [[ -n "${dest:-}" && -n "${src:-}" ]] || continue
+    expected="$ROOT/$src"
+    managed=0
+    if [[ "$src" == @rendered:* ]]; then
+      template="${src#@rendered:}"
+      if [[ -f "$dest" ]] && cmp -s "$dest" <(sed "s|@HOME@|$HOME_DIR|g" "$ROOT/$template"); then managed=1; fi
+    elif [[ -L "$dest" && "$(readlink -- "$dest")" == "$expected" ]]; then
+      managed=1
+    fi
+    if [[ "$managed" == 1 ]]; then
+      if [[ "${DRY_RUN:-0}" == 1 ]]; then echo "Would undo $dest"; continue; fi
+      unlink -- "$dest"
+      rel="${dest#"$HOME_DIR"/}"
+      backup=""
+      while IFS= read -r candidate; do
+        if [[ -e "$candidate/$rel" || -L "$candidate/$rel" ]]; then backup="$candidate/$rel"; break; fi
+      done < <(find "$STATE/backups" -mindepth 1 -maxdepth 1 -type d -print 2>/dev/null | sort -r)
+      if [[ -n "$backup" ]]; then
+        mkdir -p -- "$(dirname -- "$dest")"
+        mv -- "$backup" "$dest"
+        echo "Restored $dest"
+      else
+        echo "Removed managed entry $dest"
+      fi
+    else
+      echo "Left unchanged (not the installed entry): $dest"
+    fi
+  done < "$manifest"
+  if [[ -s "$STATE/dconf-plank.original.ini" ]] && command -v dconf >/dev/null; then dconf load /net/launchpad/plank/ < "$STATE/dconf-plank.original.ini"; fi
+  if [[ -r "$STATE/sddm-orbital/latest" ]]; then bash "$ROOT/scripts/install-sddm-orbital.sh" --rollback; fi
+  echo "Rollback finished. Backups are retained."
+  exit 0
+fi
+
+packages=(
+  alacritty base-devel bibata-cursor-theme blueman
+  bspwm curl dconf dunst feh fish fontconfig git
+  gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
+  noto-fonts-emoji otf-font-awesome paru papirus-icon-theme picom
+  plank playerctl polkit-gnome rofi sxhkd thunar tumbler
+  ttf-jetbrains-mono-nerd xcape xdotool xorg-server xorg-xinput
+  xorg-xprop xorg-xrandr xorg-xset xorg-xsetroot xsecurelock xclip quickshell sddm
+  xfce4-power-manager xfce4-settings wmctrl brightnessctl pamixer
+  pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
+  bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
+  chromium kdeconnect maim btop xdo
+)
+aur_packages=(eww bspwm-rounded-corners-git papirus-folders visual-studio-code-bin xqp)
+
+if [[ "$MODE" == dry-run ]]; then
+  printf 'Dry run. Repository: %s\n' "$ROOT"
+  printf 'Would install %d CachyOS packages%s.\n' "${#packages[@]}" "$([[ $WITH_PACKAGES == 1 ]] && echo ' and AUR packages' || echo '')"
+  printf 'Would back up conflicts and link %s configuration files/assets.\n' "$(find "$ROOT/config" "$ROOT/home" -type f | wc -l)"
+  if [[ "$WITH_SDDM_ORBITAL" == 1 ]]; then printf 'Would preserve kernel, driver, boot, GRUB, EDID, and unrelated config; SDDM Orbital would be added with backup.\n'; else printf 'Would preserve kernel, driver, boot, GRUB, EDID, SDDM, and existing unrelated config.\n'; fi
+  printf 'Apply with: bash "%s/install.sh" --apply [--no-orbital-sddm]\n' "$ROOT"
+  exit 0
+fi
+
+[[ "$(uname -s)" == Linux && -x "$(command -v pacman || true)" ]] || { echo "This installer requires CachyOS/Arch Linux and pacman." >&2; exit 1; }
+if [[ "$WITH_PACKAGES" == 1 ]]; then
+  sudo pacman -S --needed "${packages[@]}"
+  if ! command -v paru >/dev/null; then sudo pacman -S --needed paru; fi
+  paru -S --needed "${aur_packages[@]}"
+fi
+
+mkdir -p "$STATE/backups/$STAMP"
+backup_dir="$STATE/backups/$STAMP"
+manifest="$STATE/manifests/$STAMP.tsv"
+mkdir -p "$(dirname "$manifest")"
+: > "$manifest"
+printf '%s\n' "$manifest" > "$latest"
+
+place_link() {
+  local src="$1" dest="$2" expected rel backup
+  expected="$ROOT/$src"
+  if [[ -L "$dest" && "$(readlink -- "$dest")" == "$expected" ]]; then
+    printf '%s\t%s\n' "$dest" "$src" >> "$manifest"
+    return
+  fi
+  mkdir -p -- "$(dirname -- "$dest")"
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    rel="${dest#"$HOME_DIR"/}"
+    backup="$backup_dir/$rel"
+    mkdir -p -- "$(dirname -- "$backup")"
+    mv -- "$dest" "$backup"
+    echo "Backed up $dest"
+  fi
+  ln -s -- "$expected" "$dest"
+  printf '%s\t%s\n' "$dest" "$src" >> "$manifest"
+  echo "Linked $dest"
+}
+
+place_rendered() {
+  local src="$1" dest="$2" rel backup
+  mkdir -p -- "$(dirname -- "$dest")"
+  if [[ -f "$dest" ]] && cmp -s "$dest" <(sed "s|@HOME@|$HOME_DIR|g" "$ROOT/$src"); then
+    printf '%s\t@rendered:%s\n' "$dest" "$src" >> "$manifest"
+    return
+  fi
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    rel="${dest#"$HOME_DIR"/}"
+    backup="$backup_dir/$rel"
+    mkdir -p -- "$(dirname -- "$backup")"
+    mv -- "$dest" "$backup"
+    echo "Backed up $dest"
+  fi
+  sed "s|@HOME@|$HOME_DIR|g" "$ROOT/$src" > "$dest"
+  printf '%s\t@rendered:%s\n' "$dest" "$src" >> "$manifest"
+  echo "Installed portable settings at $dest"
+}
+
+while IFS= read -r -d '' file; do
+  rel="${file#"$ROOT"/}"
+  case "$rel" in config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf) continue ;; esac
+  place_link "$rel" "$HOME_DIR/.config/${rel#config/}"
+done < <(find "$ROOT/config" -type f -print0 | sort -z)
+place_rendered config/qt5ct/qt5ct.conf "$HOME_DIR/.config/qt5ct/qt5ct.conf"
+place_rendered config/qt6ct/qt6ct.conf "$HOME_DIR/.config/qt6ct/qt6ct.conf"
+
+while IFS= read -r -d '' file; do
+  rel="${file#"$ROOT"/}"
+  place_link "$rel" "$HOME_DIR/${rel#home/}"
+done < <(find "$ROOT/home" -type f -print0 | sort -z)
+
+place_link assets/plank/themes/Black "$HOME_DIR/.local/share/plank/themes/Black"
+place_link assets/qylock/themes/clockwork/orbital "$HOME_DIR/.local/share/qylock/themes/clockwork/orbital"
+place_link assets/quickshell-lockscreen "$HOME_DIR/.local/share/quickshell-lockscreen"
+place_link themes/MR-Black "$HOME_DIR/.themes/MR-Black"
+place_link icons/Bibata-Modern-Mono "$HOME_DIR/.local/share/icons/Bibata-Modern-Mono"
+place_link assets/MR-Black.colors "$HOME_DIR/.local/share/color-schemes/MR-Black.colors"
+place_link assets/fonts/Poppins "$HOME_DIR/.local/share/fonts/MR-Desktop-Poppins"
+for font in "$ROOT"/assets/fonts/icons/*.ttf; do
+  [[ -e "$font" ]] || continue
+  place_link "${font#"$ROOT"/}" "$HOME_DIR/.local/share/fonts/MR-Desktop-Icons/$(basename "$font")"
+done
+
+# Render Qt color-scheme path for this account (tracked source remains portable).
+for qtconf in "$HOME_DIR/.config/qt5ct/qt5ct.conf" "$HOME_DIR/.config/qt6ct/qt6ct.conf"; do
+  : # Rendered at install time by place_rendered below.
+done
+if command -v dconf >/dev/null; then
+  if [[ ! -e "$STATE/dconf-plank.original.ini" ]]; then dconf dump /net/launchpad/plank/ > "$STATE/dconf-plank.original.ini" || true; fi
+  dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini"
+fi
+fc-cache -f "$HOME_DIR/.local/share/fonts" >/dev/null 2>&1 || true
+printf '%s\n' "$manifest" > "$latest"
+echo
+echo "Install complete. Sign out and select BSPWM in SDDM to start the session."
+echo "Rollback with: bash \"$ROOT/install.sh\" --rollback"
+echo "Existing configs and dconf snapshots remain in: $STATE/backups/$STAMP"
+if [[ "$WITH_SDDM_ORBITAL" == 1 ]]; then bash "$ROOT/scripts/install-sddm-orbital.sh" --apply; fi

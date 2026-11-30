@@ -1,0 +1,5 @@
+#!/bin/bash
+# close every eww panel and stop their polling (reveal-* = false)
+eww close-all >/dev/null 2>&1
+eww update reveal-system-menu=false reveal-main=false reveal-player=false poll-system-menu=false poll-main=false poll-player=false >/dev/null 2>&1
+exit 0

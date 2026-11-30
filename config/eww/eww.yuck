@@ -1,0 +1,13 @@
+(include "./System-Menu/eww.yuck")
+(include "./Player/eww.yuck")
+(include "./Misc/eww.yuck")
+(include "./Main/eww.yuck")
+
+(defvar reveal-system-menu false)
+(defvar reveal-main false)
+(defvar reveal-player false)
+(defvar poll-system-menu false)
+(defvar poll-main false)
+(defvar poll-player false)
+(defwindow shot-flash :monitor 0 :windowtype "dock" :stacking "overlay" :wm-ignore true :focusable false
+  :geometry (geometry :width "100%" :height "100%") (box :class "shot-flash"))

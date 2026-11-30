@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+v=$(printf '%.0f' "${1:-0}"); [ "$v" -gt 100 ] && v=100; [ "$v" -lt 0 ] && v=0
+pactl set-sink-volume @DEFAULT_SINK@ "${v}%"
+eww poll volume-slider-indicator volume-icon volume-status >/dev/null 2>&1 &

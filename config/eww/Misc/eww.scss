@@ -1,0 +1,169 @@
+* {
+  all: unset;
+  transition: 200ms ease-out;
+}
+
+.powermenu {
+  background-color: $bg;
+  border-radius: 15px;
+}
+
+.greeting {
+  background-color: $bg-alt;
+  border-radius: 15px 15px 0px 0px;
+  padding: 8px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.main-buttons-box {
+  background-color: $gray-alt;
+  margin: 15px 15px 15px 15px;
+  border-radius: 15px;
+}
+
+.shutdown {
+  background-color: $bg;
+  color: #ffffff;
+  border-radius: 23px;
+  padding: 15px;
+  margin: 15px;
+  font-size: 61px;
+}
+
+.reboot {
+  background-color: $bg;
+  color: #ffffff;
+  border-radius: 23px;
+  padding: 15px;
+  margin: 15px 15px 15px 0px;
+  font-size: 61px;
+}
+
+.reboot:hover,
+.shutdown:hover,
+.exit:hover {
+  background-color: $bg-alt;
+}
+
+.exit {
+  background-color: $bg;
+  color: #ffffff;
+  border-radius: 23px;
+  padding: 15px;
+  margin: 15px 15px 15px 0px;
+  font-size: 61px;
+}
+
+.lock {
+  background-color: $bg;
+  color: #ffffff;
+  border-radius: 23px;
+  padding: 15px;
+  margin: 15px 15px 15px 0px;
+  font-size: 61px;
+}
+
+.volume-spacer,
+.menu-spacer {
+  transition: all 700ms cubic-bezier(0.1, -0, 0, 1.49);
+
+}
+
+.volume-window {
+  background-color: unset;
+}
+
+.indicator-volume-icon-muted {
+  font-family: "IcoMoon-Free";
+  font-size: 61px;
+  color: #ffffff;
+  padding: 15px 0px 15px 0px;
+}
+
+
+.indicator-volume-slider {
+  background-color: $gray;
+  border-radius: 76px;
+  margin: 12px 15px 15px 15px;
+}
+
+.indicator-volume-slider trough {
+  border-radius: 76px;
+    slider {
+      background-color: transparent;
+    }
+}
+
+.indicator-volume-slider highlight {
+  background: $fg;
+  padding: 6px;
+  border-radius: 76px;
+}
+
+.volume-slider-muted trough {
+  background-color: $gray;
+}
+
+.volume-slider-muted highlight {
+  background: #ffffff;
+}
+
+.volume-widget {
+  background-color: $bg;
+  border-radius: 11px;
+  padding: 0px 8px 0px 8px;
+  min-height: 24px;
+  box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.5);
+}
+
+.indicator-volume-icon {
+  font-family: "IcoMoon-Free";
+  font-size: 84px;
+  color: $fg;
+  padding: 15px 0px 15px 0px;
+}
+
+.brightness-spacer,
+.menu-spacer {
+  transition: all 700ms cubic-bezier(0.1, -0, 0, 1.49);
+
+}
+
+.brightness-window {
+  background-color: unset;
+}
+
+.indicator-brightness-slider {
+  background-color: $gray;
+  border-radius: 76px;
+  margin: 12px 15px 15px 15px;
+}
+
+.indicator-brightness-slider trough {
+  border-radius: 76px;
+    slider {
+      background-color: transparent;
+    }
+}
+
+.indicator-brightness-slider highlight {
+  background: $fg;
+  padding: 6px;
+  border-radius: 76px;
+}
+
+.brightness-widget {
+  background-color: $bg;
+  border-radius: 11px;
+  padding: 0px 8px 0px 8px;
+  min-height: 24px;
+  box-shadow: 0px 0px 15px 0px rgba(0, 0, 0, 0.5);
+}
+
+.indicator-brightness-icon {
+  font-family: "Material Design Icons Desktop";
+  font-size: 92px;
+  color: $fg;
+  padding: 15px 0px 15px 0px;
+}

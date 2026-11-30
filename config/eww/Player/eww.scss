@@ -1,0 +1,253 @@
+* {
+    all: unset;
+    transition: 200ms ease-out;
+  }
+
+.player-main-box {
+  background-color: $bg;
+}
+
+.spotify-header-logo {
+  font-size: 18px;
+  color: #ffffff;
+  margin: 23px 0px 0px 230px;
+}
+
+.spotify-header-title {
+  font-size: 21px;
+  color: #ffffff;
+  font-weight: bold;
+  margin-top: 23px;
+}
+
+.spotify-header-trademark {
+  font-size: 8px;
+  color: #ffffff;
+  margin-top: 8px;
+}
+
+.spotify-header-player {
+  font-size: 21px;
+  color: $fg;
+  font-weight: 200;
+  margin-top: 23px;
+}
+
+.player-cover-box {
+  background-size: 195px;
+  min-height: 191px;
+  min-width: 191px;
+  border-radius: 15px;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin: 0px 31px 0px 0px;
+}
+
+.player-box {
+  background-color: $bg;
+  margin: 31px 23px 23px 38px;
+}
+
+
+.player-info-box {
+  margin: 15px 0px 0px 15px;
+  font-size: 15px;
+}
+
+.player-info-title, .player-info-artist {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.player-info-album, .player-info-length {
+  color: $gray;
+}
+
+.player-info-button {
+  background-color: $gray-alt;
+  padding: 11px;
+  border-radius: 15px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.player-music-slider trough {
+  background-color: $gray;
+}
+
+.player-music-slider highlight {
+  background-color: #ffffff;
+  padding: 2px;
+}
+
+.player-volume-slider trough {
+  background-color: $gray;
+  border-radius: 11px;
+}
+
+.player-volume-slider highlight {
+  background: linear-gradient(to right, #ffffff, #ffffff);
+  border-radius: 11px;
+  padding: 5px;
+}
+
+.main-player-control-box {
+  background-color: $bg-alt;
+  border-radius: 0px 0px 11px 11px;
+  padding: 8px;
+}
+
+.player-volume-icon {
+  color: #ffffff;
+  font-size: 18px;
+  margin-left: 8px;
+}
+
+.player-volume-box {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.shuffle-btn-on{
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: lighter;
+}
+
+.shuffle-btn-off {
+  color: $gray;
+  font-size: 20px;
+  font-weight: lighter;
+}
+
+.previous-btn, .next-btn {
+  font-size: 23px;
+  color: $fg;
+}
+
+.player-pp-btn {
+  font-size: 38px;
+  color: #ffffff;
+}
+
+.current-position {
+  color: $fg;
+  font-size: 15px;
+}
+
+.length-of-song {
+  color: $gray;
+  font-size: 15px;
+}
+
+.player-album-box {
+  background-size: 115px;
+  min-height: 115px;
+  min-width: 115px;
+  border-radius: 76px;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 4px solid #ffffff;
+  margin: 36px 0px 0px 0px;
+}
+
+.main-album-box {
+  background-color: $bg;
+}
+
+.lyrics-btn-off {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  margin-left: 8px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.visualizer-btn-on {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  border-radius: 8px;
+  color: #ffffff;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.lyrics-btn-on {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  border-radius: 8px;
+  color: #ffffff;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.visualizer-btn-off {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.equalizer-btn-on {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  border-radius: 8px;
+  color: #ffffff;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.equalizer-btn-off {
+  background-color: $gray-alt;
+  padding: 6px;
+  font-size: 18px;
+  border-radius: 8px;
+  box-shadow: 0px 0px 15px 8px rgba(0, 0, 0, 0.3);
+}
+
+.player-buttons {
+  padding-left: 34px;
+  text-shadow: 0px 0px 8px rgba(0, 0, 0, 0.5);
+}
+
+.player-length-box {
+  padding-left: 38px;
+}
+
+.player-control-box-right{
+  padding: 11px 0px 11px 31px;
+} 
+
+.lyrics-main-box {
+  background-color: $bg;
+  border-radius: 15px;
+}
+
+.lyrics-label {
+  font-size: 17px;
+  font-weight: bold;
+  text-decoration: underline;
+  text-shadow: 0px 0px 8px rgba(0, 0, 0, 1);
+  padding: 8px 0px 8px 0px;
+}
+
+
+.lyrics-title {
+  font-size: 15px;
+  color: #ffffff;
+  padding-bottom: 8px;
+}
+
+.lyrics {
+  font-size: 18px;
+  color: $fg;
+  padding-top: 38px;
+}
+
+.vz-title {
+  padding: 0px 0px 0px 0px;
+  font-size: 17px;
+  color: #ffffff;
+}

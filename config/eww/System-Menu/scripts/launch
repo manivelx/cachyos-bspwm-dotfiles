@@ -1,0 +1,80 @@
+#!/bin/bash
+# Launch a settings app as a centred floating window without killing existing apps.
+cd "$HOME"
+what="$1"
+"$HOME/.config/eww/closeall"
+geo() { xrandr --current 2>/dev/null | awk '/ connected/{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+x[0-9]+\+/){split($i,a,/[x+]/);print a[1],a[2],a[3],a[4];exit}}'; }
+float() {
+  local w=$1 h=$2 cls=$3; shift 3
+  command -v "$1" >/dev/null 2>&1 || return 1
+  read -r SW SH SX SY < <(geo); : "${SW:=1920}" "${SH:=1080}" "${SX:=0}" "${SY:=0}"
+  bspc rule -a "$cls" -o state=floating focus=on "rectangle=${w}x${h}+$((SX+(SW-w)/2))+$((SY+(SH-h)/2))" >/dev/null 2>&1
+  nohup "$@" >/dev/null 2>&1 &
+  local app_pid=$!
+  watch_float_window "$cls" "$app_pid" &
+  return 0
+}
+watch_float_window() {
+  local cls=$1 app_pid=$2 win_id='' focus_id='' app_wm_pid='' focus_wm_pid='' transient='' win_hex='' focused=0
+  command -v xdotool >/dev/null 2>&1 || return 0
+  command -v xprop >/dev/null 2>&1 || return 0
+  command -v wmctrl >/dev/null 2>&1 || return 0
+  # Wait briefly for the new settings window to map, then monitor its focus.
+  for _ in {1..80}; do
+    win_id=$(xdotool search --onlyvisible --class "$cls" 2>/dev/null | tail -n 1 || true)
+    [ -n "$win_id" ] && break
+    kill -0 "$app_pid" 2>/dev/null || return 0
+    sleep 0.1
+  done
+  [ -n "$win_id" ] || return 0
+  app_wm_pid=$(xprop -id "$win_id" _NET_WM_PID 2>/dev/null | awk -F'= ' '/_NET_WM_PID/ {print $2}')
+  win_hex=$(printf '0x%x' "$win_id" 2>/dev/null || true)
+  # bspwm and GTK can hand focus back and forth briefly while the new window maps.
+  # Do not dismiss until the launched settings window has actually received focus.
+  for _ in {1..80}; do
+    focus_id=$(xdotool getwindowfocus 2>/dev/null || true)
+    if [ "$focus_id" = "$win_id" ]; then focused=1; break; fi
+    focus_wm_pid=$(xprop -id "$focus_id" _NET_WM_PID 2>/dev/null | awk -F'= ' '/_NET_WM_PID/ {print $2}')
+    transient=$(xprop -id "$focus_id" WM_TRANSIENT_FOR 2>/dev/null | sed -n 's/.*# \(0x[[:xdigit:]]*\).*/\1/p')
+    if [ -n "$app_wm_pid" ] && [ "$focus_wm_pid" = "$app_wm_pid" ]; then focused=1; break; fi
+    if [ -n "$transient" ] && [ "$transient" = "$win_hex" ]; then focused=1; break; fi
+    sleep 0.1
+  done
+  [ "$focused" -eq 1 ] || return 0
+  while xprop -id "$win_id" WM_CLASS >/dev/null 2>&1; do
+    focus_id=$(xdotool getwindowfocus 2>/dev/null || true)
+    if [ -n "$focus_id" ] && [ "$focus_id" != "$win_id" ]; then
+      focus_wm_pid=$(xprop -id "$focus_id" _NET_WM_PID 2>/dev/null | awk -F'= ' '/_NET_WM_PID/ {print $2}')
+      transient=$(xprop -id "$focus_id" WM_TRANSIENT_FOR 2>/dev/null | sed -n 's/.*# \(0x[[:xdigit:]]*\).*/\1/p')
+      if { [ -z "$app_wm_pid" ] || [ "$focus_wm_pid" != "$app_wm_pid" ]; } \
+        && [ "$transient" != "$win_hex" ]; then
+        wmctrl -ic "$win_id" >/dev/null 2>&1 || true
+        return 0
+      fi
+    fi
+    sleep 0.12
+  done
+}
+tryf() { for spec in "$@"; do set -- $spec; w=$1; h=$2; cls=$3; shift 3; float "$w" "$h" "$cls" "$@" && return 0; done
+         notify-send -u low "Settings" "No settings app found for '$what'"; return 1; }
+case "$what" in
+  exit)      "$HOME/.config/eww/toggle-power-menu" ;;
+  picker)    "$HOME/.scripts/color-picker" ;;
+  settings)  tryf "780 560 Xfce4-settings-manager xfce4-settings-manager" "780 560 systemsettings systemsettings" "560 480 Lxappearance lxappearance" ;;
+  volume)    tryf "760 520 pavucontrol pavucontrol" "700 520 pwvucontrol pwvucontrol" ;;
+  display)   tryf "640 560 Xfce4-display-settings xfce4-display-settings" "720 460 Arandr arandr" ;;
+  power)     tryf "560 520 Xfce4-power-manager-settings xfce4-power-manager-settings" ;;
+  wifi)      tryf "560 440 Nm-connection-editor nm-connection-editor" ;;
+  bluetooth) tryf "560 460 Blueman-manager blueman-manager" "560 480 Blueberry.py blueberry" ;;
+  night)
+    T="$HOME/.config/eww/System-Menu/scripts/display-tune"
+    c=$(printf 'Turn on / off\nWarm   (4500 K)\nWarmer (3800 K)\nVery warm (3200 K)\n' | rofi -dmenu -i -p "Night light" -no-custom -l 4 -theme-str 'window {width: 360px; border-radius: 16px;}' 2>/dev/null)
+    case "$c" in
+      "Turn on"*)  "$T" nightlight toggle ;;
+      "Warm   "*)  "$T" nightlight level 1.0:0.86:0.70 ;;
+      "Warmer"*)   "$T" nightlight level 1.0:0.78:0.55 ;;
+      "Very"*)     "$T" nightlight level 1.0:0.70:0.42 ;;
+    esac
+    eww poll redshift-icon redshift-status >/dev/null 2>&1 ;;
+esac
+exit 0

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Desktop PC: no battery. Keeps eww happy.
+case "$1" in
+  -i) echo "󰚥" ;;
+  -l) echo "AC power" ;;
+  -c) echo "" ;;
+esac

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+T="$(dirname "$0")/../display-tune"
+case "$1" in
+  --icon) v=$("$T" get-brightness); if [ "$v" -ge 70 ]; then echo "󰃠"; elif [ "$v" -ge 40 ]; then echo "󰃟"; else echo "󰃞"; fi ;;
+  *) "$T" get-brightness ;;
+esac

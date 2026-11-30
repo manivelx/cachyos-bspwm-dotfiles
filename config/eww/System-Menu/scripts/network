@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Wi-Fi tile: toggles ONLY the Wi-Fi radio (never "networking off").
+ETH="󰈀"; WIFI="󰤨"; OFF="󰤭"
+HASWIFI=0; nmcli -t -f TYPE device 2>/dev/null | grep -qx wifi && HASWIFI=1
+RADIO=$(nmcli radio wifi 2>/dev/null)
+WCONN=$(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null | grep '^wifi:connected' | head -1 | cut -d: -f3-)
+ECONN=$(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null | grep '^ethernet:connected' | head -1 | cut -d: -f3-)
+refresh() { eww poll network-icon network-status network-class >/dev/null 2>&1; }
+if [ "$HASWIFI" = 1 ]; then
+  [ "$RADIO" = "enabled" ] && ON=1 || ON=0
+else
+  { [ -n "$WCONN" ] || [ -n "$ECONN" ]; } && ON=1 || ON=0
+fi
+case "$1" in
+  --toggle)
+    if [ "$HASWIFI" = 0 ]; then notify-send -u low "Wi-Fi" "No Wi-Fi adapter found"; exit 0; fi
+    if [ "$ON" = 1 ]; then nmcli radio wifi off; notify-send -u low "Wi-Fi" "Turned off"
+    else command -v rfkill >/dev/null && rfkill unblock wifi 2>/dev/null; nmcli radio wifi on; notify-send -u low "Wi-Fi" "Turned on"; fi
+    if [ "$ON" = 1 ]; then eww update network-icon="$OFF" network-class="$OFF" network-status="Off"; else eww update network-icon="$WIFI" network-class="$WIFI" network-status="On"; fi >/dev/null 2>&1
+    refresh; ( sleep 0.25; refresh ) >/dev/null 2>&1 & ;;
+  --icon)   if [ "$ON" = 0 ]; then echo "$OFF"; elif [ -n "$WCONN" ] || [ "$HASWIFI" = 1 ]; then echo "$WIFI"; else echo "$ETH"; fi ;;
+  --class)  if [ "$ON" = 1 ]; then echo "$WIFI"; else echo "$OFF"; fi ;;
+  --status)
+    if [ "$ON" = 0 ]; then echo "Off"
+    elif [ -n "$WCONN" ]; then echo "$WCONN"
+    elif [ "$HASWIFI" = 1 ]; then echo "On"
+    else echo "${ECONN:-Connected}"; fi ;;
+esac

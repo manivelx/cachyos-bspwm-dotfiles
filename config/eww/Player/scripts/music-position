@@ -1,0 +1,4 @@
+#!/bin/bash
+P=$("$HOME/.config/eww/media-ctl" pick)
+POS=$(playerctl -p "$P" position 2>/dev/null); POS=${POS:-0}
+awk -v p="$POS" 'BEGIN{printf "%d\n", p*1000000}'

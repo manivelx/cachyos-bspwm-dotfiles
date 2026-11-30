@@ -1,0 +1,7 @@
+#!/bin/sh
+# Safe even when gamemode is not installed.
+if command -v gamemoded >/dev/null 2>&1 && [ "$(gamemoded -s 2>/dev/null)" = "gamemode is active" ]; then
+  echo "󰊖"
+else
+  echo ""
+fi

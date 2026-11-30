@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+S=@DEFAULT_SINK@
+vol() { pactl get-sink-volume $S 2>/dev/null | grep -o '[0-9]*%' | head -1 | tr -d '%'; }
+muted() { pactl get-sink-mute $S 2>/dev/null | grep -qi yes; }
+
+case "$1" in
+  --icon) v=$(vol); v=${v:-0}
+          if muted; then echo "󰝟"; elif [ "$v" -ge 80 ]; then echo "󰕾"; elif [ "$v" -ge 40 ]; then echo "󰖀"; elif [ "$v" -ge 10 ]; then echo "󰕿"; else echo "󰝟"; fi ;;
+  *) vol ;;
+esac

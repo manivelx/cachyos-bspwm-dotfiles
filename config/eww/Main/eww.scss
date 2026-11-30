@@ -1,0 +1,357 @@
+* {
+  all: unset;
+  transition: none;
+}
+
+.main-window-box {
+  background-color: $bg;
+  font-family: "Poppins", "JetBrainsMono Nerd Font", "Material Design Icons Desktop";
+}
+
+.date-box {
+  background-color: $gray-alt;
+  margin: 15px 15px 0px 15px;
+  min-width: 222px;
+  padding: 15px 8px 15px 8px;
+  border-radius: 11px;
+  color: $fg;
+}
+
+.time {
+  font-family: "Poppins";
+  font-weight: bold;
+  font-size: 76px;
+}
+
+.date {
+  font-family: "Poppins";
+  font-size: 23px;
+}
+
+.weather-box {
+  background-color: $gray-alt;
+  margin: 15px 15px 0px 0px;
+  padding: 15px 15px 15px 8px;
+  border-radius: 11px;
+  min-width: 153px;
+}
+
+.weather-desc {
+  color: $gray;
+  font-size: 15px;
+}
+
+.weather-temp {
+  font-size: 26px;
+  color: $fg;
+  padding-top: 8px;
+}
+
+.weather-icon {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 46px;
+}
+
+.stats-box {
+  background-color: $gray-alt;
+  margin: 15px 15px 0px 15px;
+  padding: 15px 27px 15px 19px;
+  border-radius: 11px;
+}
+
+.stats-header {
+  font-size: 17px;
+  font-weight: bold;
+  color: $gray;
+}
+
+.volume-icon,
+.brightness-icon,
+.cpu-icon,
+.memory-icon {
+  font-size: 18px;
+  color: $fg;
+}
+
+.volume-scale trough, .brightness-scale trough, .cpu-scale trough, .memory-scale trough {
+  all: unset;
+  background-color: $gray;
+  min-height: 8px;
+  border-radius: 11px;
+  margin-left: 8px;
+}
+
+.volume-scale highlight {
+  background-color: #ffffff;
+  border-radius: 11px;
+}
+
+.brightness-scale highlight {
+  background-color: #ffffff;
+  border-radius: 11px;
+}
+
+.cpu-scale highlight {
+  background-color: #ffffff;
+  border-radius: 11px;
+}
+
+.memory-scale highlight {
+  background-color: #ffffff;
+  border-radius: 11px;
+}
+
+.critical-stuff-box {
+  margin: 15px 15px 0px 0px;
+  border-radius: 11px;
+  background-color: $gray-alt;
+  min-width: 157px;
+}
+
+.critical-notification-circle label {
+  padding: 38px 38px 34px 38px;
+}
+
+.critical-notification-circle {
+  color: #ffffff;
+  background-color: $gray;
+  font-size: 31px;
+  margin: 15px 15px 15px 15px;
+}
+
+.critical-notification-text {
+  background-color: #ffffff;
+  color: $fg;
+  border-radius: 0px 0px 11px 11px;
+  padding: 8px 0px 8px 0px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.music-art-box {
+  background-size: cover;
+  background-repeat: no-repeat;
+  min-width: 344px;
+  min-height: 153px;
+  border-radius: 13px;
+  background-position: center;
+  margin: 15px 0px 0px 15px;
+}
+
+.music-title {
+  margin: 15px 0px 0px 15px;
+  font-size: 21px;
+  font-weight: bold;
+  color: $fg;
+}
+
+.music-artist {
+  margin: 8px 0px 0px 15px;
+  font-size: 15px;
+  color: $fg-alt;
+}
+
+.music-length {
+  margin: 69px 0px 0px 15px;
+  font-size: 14px;
+  font-weight: bold;
+  color: $fg-alt;
+}
+
+.music-stuff-box {
+  min-height: 153px;
+  border-radius: 11px;
+  background: linear-gradient(to right, $bg-alt, transparent);
+}
+
+.music-controls-box {
+  margin: 15px 0px 0px 15px;
+  background-color: $gray-alt;
+  padding: 0px 18px 0px 18px;
+  border-radius: 11px;
+  min-width: 29px;
+  text-shadow: 0px 0px 8px rgba(0, 0, 0, 1);
+}
+
+.music-next,
+.music-previous {
+  font-size: 23px;
+}
+
+.music-pp {
+  font-size: 34px;
+  color: $fg;
+}
+
+.music-next:hover,
+.music-previous:hover,
+.music-pp:hover {
+  color: $orange;
+}
+
+.profile-stuff-box {
+  margin: 15px 15px 15px 15px;
+  background-color: $gray-alt;
+  border-radius: 11px;
+  padding: 11px 15px 11px 15px;
+}
+
+.profile-img {
+  border-radius: 8px;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  min-width: 69px;
+  box-shadow: 0px 0px 23px rgba(0, 0, 0, 1);
+}
+
+.profile-stuff {
+  padding: 5px 0px 0px 23px;
+  font-size: 17px;
+  color: $fg;
+}
+
+.profile-name {
+  font-weight: bold;
+}
+
+.seperator-box {
+  background-color: transparent;
+}
+
+.notification-headers {
+  padding: 11px 8px 8px 8px;
+  color: #ffffff;
+}
+
+.notification-headers-label {
+  font-size: 28;
+  font-weight: bold;
+  font-family: Poppins;
+  text-shadow: 0px 0px 8px #000000;
+  padding: 0px;
+}
+
+.notification-card-eventbox {
+  background-color: $gray-alt;
+  border-radius: 11px;
+}
+
+.notification-headers-clear {
+  margin: 15px 19px 19px 0px;
+  background-color: $gray-alt;
+  border-radius: 11px;
+  padding: 11px 11px 10px 11px;
+  font-size: 17px;
+  font-weight: bold;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.5);
+}
+
+.notification-headers-clear:hover {
+  background-color: $gray;
+}
+
+.notifications-empty-box {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+.notifications-empty-label {
+  padding-top: 8px;
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: bold;
+  padding-left: 61px;
+  padding-right: 61px;
+}
+
+.notification-scroll-box {
+  margin: 0px 20px 0px 6px;
+  min-height: 0;
+}
+
+.notification-card-box {
+  padding: 15px 15px 15px 15px;
+}
+
+.notification-card-LOW {
+  background-color: $gray-alt;
+  color: #ffffff;
+  padding: 0px 8px 0px 6px;
+  font-size: 30;
+  border-radius: 11px;
+}
+
+.notification-card-NORMAL {
+  background-color: $gray-alt;
+  color: #ffffff;
+  padding: 0px 8px 0px 6px;
+  font-size: 30;
+  border-radius: 11px;
+}
+
+.notification-card-CRITICAL {
+  background-color: $gray-alt;
+  color: #ffffff;
+  padding: 0px 8px 0px 6px;
+  font-size: 30;
+  border-radius: 11px;
+}
+
+.notification-card-OTHER {
+  background-color: $gray-alt;
+  color: #ffffff;
+  padding: 0px 8px 0px 6px;
+  font-size: 30;
+  border-radius: 11px;
+}
+
+.notification-summary {
+  font-weight: bold;
+  font-size: 17px;
+  padding-bottom: 8px;
+  color: $fg;
+}
+
+.notification-card-notify-close {
+  color: #ffffff;
+  padding: 2px 2px 2px 2px;
+  font-size: 17px;
+}
+
+.notification-body {
+  color: $fg;
+  font-size: 14px;
+}
+
+.notification-image {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  min-width: 46px;
+  border-radius: 8px;
+  margin: 12px 0px 12px 15px;
+}
+
+.notification-card-header-box {
+  background-color: $bg-alt;
+  border-radius: 11px 11px 0px 0px;
+  padding: 4px 15px 4px 15px;
+}
+
+.notification-app-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: $fg;
+}
+
+/* >>> mr-desktop stable media + notification title >>> */
+.music-art-box, .music-stuff-box, .music-title, .music-artist, .music-length,
+.music-controls-box, .music-next, .music-previous, .music-pp,
+.player-music-slider highlight { transition: none; }
+.notification-headers-label { padding: 0 8px; min-width: 0; }
+/* <<< mr-desktop stable media + notification title <<< */
+
+.notification-scroll-box scrollbar.vertical { min-width: 8px; background-color: #111111; border-radius: 4px; }
+.notification-scroll-box scrollbar.vertical slider { min-width: 6px; background-color: #555555; border-radius: 4px; }
+.notification-scroll-box scrollbar.vertical slider:hover { background-color: #ffffff; }

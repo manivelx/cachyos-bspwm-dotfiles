@@ -1,0 +1,12 @@
+#!/bin/bash
+d="$HOME/.cache/eww/cover"; mkdir -p "$d"
+fallback="Main/images/default-music.svg"
+url=$(playerctl -p "$("$HOME/.config/eww/media-ctl" pick)" metadata mpris:artUrl 2>/dev/null | sed -e 's/open.spotify.com/i.scdn.co/g')
+[ -z "$url" ] && { echo "$fallback"; exit 0; }
+case "$url" in
+  file://*) f="${url#file://}"; [ -f "$f" ] && echo "$f" || echo "$fallback"; exit 0 ;;
+esac
+f="$d/$(printf %s "$url" | md5sum | cut -d' ' -f1).img"
+[ -s "$f" ] || { curl -sf --max-time 6 "$url" -o "$f.tmp" && mv "$f.tmp" "$f"; }
+find "$d" -type f -mmin +180 -delete 2>/dev/null
+[ -s "$f" ] && echo "$f" || echo "$fallback"

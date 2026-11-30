@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+ON_G="󰀝"; OFF_G="󰀞"
+F="$HOME/.cache/eww/airplane"; mkdir -p "$(dirname "$F")"
+state() {
+  if command -v rfkill >/dev/null 2>&1; then
+    out=$(rfkill -n -o TYPE,SOFT list 2>/dev/null | grep -E '^(wlan|bluetooth)')
+    if [ -n "$out" ]; then grep -qw unblocked <<<"$out" && return 1 || return 0; fi
+  fi
+  [ "$(cat "$F" 2>/dev/null)" = "on" ]
+}
+refresh() { eww poll airplane-icon airplane-status network-icon network-status network-class bluetooth-icon bluetooth-status bluetooth-class >/dev/null 2>&1; }
+case "$1" in
+  --toggle)
+    if state; then
+      echo off > "$F"
+      command -v rfkill >/dev/null && rfkill unblock wifi bluetooth 2>/dev/null
+      nmcli radio wifi on 2>/dev/null; bluetoothctl power on >/dev/null 2>&1
+      notify-send -u low "Airplane Mode" "Turned off"
+      eww update airplane-icon="$OFF_G" airplane-status="Off" >/dev/null 2>&1
+    else
+      echo on > "$F"
+      nmcli radio wifi off 2>/dev/null; bluetoothctl power off >/dev/null 2>&1
+      command -v rfkill >/dev/null && rfkill block wifi bluetooth 2>/dev/null
+      notify-send -u low "Airplane Mode" "Turned on (wireless radios off; wired network stays up)"
+      eww update airplane-icon="$ON_G" airplane-status="On" >/dev/null 2>&1
+    fi
+    ( sleep 0.25; refresh ) >/dev/null 2>&1 & ;;
+  --icon)   if state; then echo "$ON_G"; else echo "$OFF_G"; fi ;;
+  --status) if state; then echo "On"; else echo "Off"; fi ;;
+esac

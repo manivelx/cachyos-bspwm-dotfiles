@@ -1,0 +1,14 @@
+#!/bin/bash
+# end the whole session cleanly so SDDM gets control back (bspc quit alone leaves polybar/conky/eww/plank alive)
+pkill -x -u "$USER" "polybar|conky|plank|picom|dunst|sxhkd|xcape|xss-lock" 2>/dev/null
+eww kill >/dev/null 2>&1
+_mr_runtime="${XDG_RUNTIME_DIR:-/tmp}"
+_mr_session="${XDG_SESSION_ID:-${DISPLAY:-x11}}"
+_mr_session="${_mr_session//[^[:alnum:]_.-]/_}"
+# Clear this session's guard and the legacy shared guard, so the next login initializes BSPWM.
+rm -f "$_mr_runtime/mr-bspwm-initial-${_mr_session}.done" "$_mr_runtime/mr-bspwm-initial.done"
+rmdir "$_mr_runtime/mr-bspwm-initial-${_mr_session}.lock" "$_mr_runtime/mr-bspwm-initial.lock" 2>/dev/null || true
+if [ -n "$XDG_SESSION_ID" ] && command -v loginctl >/dev/null; then
+  loginctl terminate-session "$XDG_SESSION_ID" && exit 0
+fi
+bspc quit

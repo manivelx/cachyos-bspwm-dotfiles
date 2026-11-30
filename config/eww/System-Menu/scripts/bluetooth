@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+OFF="󰂲"; ON="󰂯"; CONN="󰂱"
+SHOW=$(bluetoothctl show 2>/dev/null)
+POWERED=0; grep -q 'Powered: yes' <<<"$SHOW" && POWERED=1
+dev=""
+if [ "$POWERED" = 1 ]; then
+  dev=$(bluetoothctl devices Connected 2>/dev/null | grep '^Device' | head -1)
+  if [ -z "$dev" ]; then
+    for m in $(bluetoothctl devices 2>/dev/null | awk '{print $2}'); do
+      bluetoothctl info "$m" 2>/dev/null | grep -q 'Connected: yes' && { dev="Device $m $(bluetoothctl info "$m" | sed -n 's/^\s*Alias: //p')"; break; }
+    done
+  fi
+fi
+MAC=$(awk '{print $2}' <<<"$dev"); NAME=$(cut -d' ' -f3- <<<"$dev")
+refresh() { eww poll bluetooth-icon bluetooth-status bluetooth-class bluetooth-battery >/dev/null 2>&1; }
+case "$1" in
+  --toggle)
+    if [ "$POWERED" = 1 ]; then
+      bluetoothctl power off >/dev/null 2>&1
+      notify-send -u low "Bluetooth" "Turned off"
+      eww update bluetooth-icon="$OFF" bluetooth-class="$OFF" bluetooth-status="Off" >/dev/null 2>&1
+    else
+      command -v rfkill >/dev/null && rfkill unblock bluetooth 2>/dev/null
+      bluetoothctl power on >/dev/null 2>&1
+      notify-send -u low "Bluetooth" "Turned on"
+      eww update bluetooth-icon="$ON" bluetooth-class="$ON" bluetooth-status="On" >/dev/null 2>&1
+    fi
+    ( sleep 0.25; refresh ) >/dev/null 2>&1 & ;;
+  --icon)   if [ "$POWERED" = 0 ]; then echo "$OFF"; elif [ -n "$dev" ]; then echo "$CONN"; else echo "$ON"; fi ;;
+  --class)  if [ "$POWERED" = 0 ]; then echo "$OFF"; else echo "$ON"; fi ;;
+  --status) if [ "$POWERED" = 0 ]; then echo "Off"; elif [ -n "$dev" ]; then echo "$NAME"; else echo "On"; fi ;;
+  --battery)
+    if [ "$POWERED" = 0 ]; then echo "Currently Off"
+    elif [ -z "$dev" ]; then echo "Not Connected"
+    else B=$(bluetoothctl info "$MAC" 2>/dev/null | sed -n 's/.*Battery Percentage:.*(\([0-9]*\)).*/\1/p; s/.*Battery Percentage: *\([0-9]*\)$/\1/p' | head -1)
+         [ -n "$B" ] && echo "Battery Level: ${B}%" || echo "Connected: $NAME"; fi ;;
+esac

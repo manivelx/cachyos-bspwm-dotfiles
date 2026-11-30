@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Night light = warm gamma through display-tune (real on/off toggle, state kept in ~/.cache/eww/nightlight)
+T="$(dirname "$0")/display-tune"
+case "$1" in
+  --toggle) "$T" nightlight toggle; eww update redshift-icon="$("$T" nightlight icon)" redshift-status="$("$T" nightlight status)" >/dev/null 2>&1 ;;
+  --icon)   "$T" nightlight icon ;;
+  --status) "$T" nightlight status ;;
+esac

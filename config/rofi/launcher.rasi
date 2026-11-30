@@ -1,0 +1,19 @@
+@import "colors.rasi"
+* { background-color: transparent; text-color: @fg; font: "MesloLGS Nerd Font 11"; }
+window { fullscreen: false; location: north; anchor: north; y-offset: 62px; width: 540px; background-color: transparent; border: 0px; padding: 0px; }
+mainbox { background-color: transparent; spacing: 10px; children: [ "inputbar", "mode-switcher", "message", "listview" ]; }
+inputbar { background-color: @bg; border: 0px; border-radius: 4px; padding: 14px 22px; spacing: 14px; children: [ "textbox-icon", "entry" ]; }
+textbox-icon { expand: false; markup: true; str: "&#xF0349;"; font: "MesloLGS Nerd Font 16"; text-color: @accent; vertical-align: 0.5; }
+entry { placeholder: "Search apps, math, commands"; placeholder-color: @dim; vertical-align: 0.5; }
+mode-switcher { spacing: 8px; expand: false; background-color: transparent; }
+button { expand: false; padding: 9px 20px; border-radius: 4px; background-color: @bg; text-color: @dim; horizontal-align: 0.5; }
+button selected.normal { background-color: @accent; text-color: @on-accent; }
+message { background-color: @bg; border-radius: 4px; padding: 12px 18px; }
+textbox { text-color: @dim; }
+listview { background-color: @bg; border: 0px; border-radius: 4px; padding: 10px; lines: 7; columns: 1; fixed-height: false; dynamic: true; scrollbar: false; spacing: 4px; require-input: true; }
+element { background-color: transparent; border-radius: 4px; padding: 10px 14px; spacing: 14px; }
+element selected.normal { background-color: @soft; text-color: @fg; }
+element selected.active { background-color: @soft; text-color: @fg; }
+element selected.urgent { background-color: @soft; text-color: @fg; }
+element-icon { size: 2.4em; vertical-align: 0.5; background-color: transparent; }
+element-text { vertical-align: 0.5; text-color: inherit; background-color: transparent; highlight: bold #E0AF65; }

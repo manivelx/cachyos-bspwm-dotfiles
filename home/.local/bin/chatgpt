@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+if command -v gtk-launch >/dev/null 2>&1 && gtk-launch chatgpt >/dev/null 2>&1; then exit 0; fi
+exec xdg-open https://chatgpt.com

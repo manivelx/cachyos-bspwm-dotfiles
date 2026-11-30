@@ -1,0 +1,18 @@
+#!/bin/bash
+# Closes a floating settings window when you click on something else (never right after it opened).
+CLASSES='^(Xfce4-settings-manager|Xfce4-display-settings|Xfce4-power-manager-settings|Blueberry.py|Blueman-manager|pavucontrol|pwvucontrol|Nm-connection-editor|Lxappearance|Arandr|Qt5ct|Qt6ct|Systemsettings|Kcmshell5|Kcmshell6)$'
+prev=""; since=0
+cls() { xprop -id "$1" WM_CLASS 2>/dev/null | awk -F'"' '{print $4}'; }
+now() { date +%s%N | cut -c1-13; }
+bspc subscribe node_focus | while read -r _ _ _ node; do
+  t=$(now)
+  if [ -n "$prev" ] && [ "$prev" != "$node" ] && [ $((t - since)) -gt 2500 ]; then
+    pc=$(cls "$prev"); nc=$(cls "$node")
+    if echo "$pc" | grep -Eq "$CLASSES" && [ "$pc" != "$nc" ]; then
+      sleep 0.4
+      [ "$(bspc query -N -n focused 2>/dev/null)" != "$prev" ] && bspc node "$prev" -c 2>/dev/null
+    fi
+  fi
+  [ "$prev" != "$node" ] && since=$t
+  prev=$node
+done

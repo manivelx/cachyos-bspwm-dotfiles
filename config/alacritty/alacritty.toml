@@ -1,0 +1,52 @@
+[window]
+opacity = 0.92
+padding = { x = 10, y = 8 }
+dynamic_padding = true
+decorations = "none"
+
+[font]
+size = 11.0
+normal = { family = "MesloLGS Nerd Font", style = "Regular" }
+
+[scrolling]
+history = 5000
+
+[keyboard]
+bindings = [
+  
+  { key = "V", mods = "Control|Shift", action = "Paste" },
+  { key = "C", mods = "Control|Shift", action = "Copy" },
+  { key = "Plus", mods = "Control", action = "IncreaseFontSize" },
+  { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
+  { key = "Key0", mods = "Control", action = "ResetFontSize" },
+]
+
+# >>> pcdesk >>>
+[colors.primary]
+background = "#000000"
+foreground = "#EBE4DA"
+[colors.cursor]
+text = "#000000"
+cursor = "#E6E6E6"
+[colors.selection]
+text = "#000000"
+background = "#E6E6E6"
+[colors.normal]
+black = "#211E19"
+red = "#E06C75"
+green = "#98C379"
+yellow = "#E0AD65"
+blue = "#e0ad65"
+magenta = "#ffffff"
+cyan = "#ffffff"
+white = "#EBE4DA"
+[colors.bright]
+black = "#9E9588"
+red = "#E88B93"
+green = "#B0D492"
+yellow = "#E0AD65"
+blue = "#e0ad65"
+magenta = "#ffffff"
+cyan = "#ffffff"
+white = "#FFFFFF"
+# <<< pcdesk <<<

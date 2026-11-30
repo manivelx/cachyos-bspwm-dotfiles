@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# display-tune  brightness N | get-brightness | nightlight toggle|status|icon
+# Brightness (software, 20-100) and night light share ONE xrandr call so they never fight each other.
+D="$HOME/.cache/eww"; mkdir -p "$D"
+B="$D/brightness"; N="$D/nightlight"
+[ -s "$B" ] || echo 100 > "$B"
+OUT=$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')
+apply() {
+  local b n br gm
+  b=$(cat "$B"); n=$(cat "$N" 2>/dev/null)
+  br=$(awk -v b="$b" 'BEGIN{printf "%.2f", b/100}')
+  if [ "$n" = "on" ]; then gm=$(cat "$D/nightgamma" 2>/dev/null || echo 1.0:0.82:0.62); else gm="1.0:1.0:1.0"; fi
+  [ -n "$OUT" ] && xrandr --output "$OUT" --brightness "$br" --gamma "$gm"
+}
+case "$1" in
+  brightness)
+    v=$(printf '%.0f' "${2:-100}" 2>/dev/null || echo 100)
+    [ "$v" -lt 20 ] && v=20; [ "$v" -gt 100 ] && v=100
+    echo "$v" > "$B"; apply; eww poll brightness-slider-indicator >/dev/null 2>&1 ;;
+  get-brightness) cat "$B" ;;
+  restore) apply ;;
+  nightlight)
+    case "$2" in
+      level) echo "$3" > "$D/nightgamma"; echo on > "$N"; apply ;;
+      toggle) if [ "$(cat "$N" 2>/dev/null)" = "on" ]; then echo off > "$N"; else echo on > "$N"; fi; apply ;;
+      status) if [ "$(cat "$N" 2>/dev/null)" = "on" ]; then echo "Turned on"; else echo "Turned off"; fi ;;
+      icon)   if [ "$(cat "$N" 2>/dev/null)" = "on" ]; then echo "󰛨"; else echo "󰹏"; fi ;;
+    esac ;;
+esac

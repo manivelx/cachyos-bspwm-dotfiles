@@ -1,0 +1,3 @@
+#!/bin/bash
+T=$(cat "$HOME/.config/eww/System-Menu/scripts/tips/tips-lock" 2>/dev/null)
+if [ "$T" = "on" ]; then exec "$HOME/.config/eww/popup" system-menu tips; else exec "$HOME/.config/eww/popup" system-menu; fi

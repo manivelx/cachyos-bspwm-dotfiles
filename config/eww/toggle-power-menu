@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Toggle the power menu without a full-screen click-catching overlay.
+set -eu
+cd "$HOME/.config/eww"
+if eww active-windows 2>/dev/null | grep -q ': powermenu$'; then
+  eww close powermenu >/dev/null 2>&1 || true
+else
+  eww close-all >/dev/null 2>&1 || true
+  eww open powermenu
+fi

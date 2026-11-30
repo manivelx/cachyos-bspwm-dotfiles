@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Weather for eww: open-meteo (no API key). Edit ~/.config/eww/weather.conf for the place.
+cache_dir="$HOME/.cache/eww/weather"; mkdir -p "$cache_dir"
+f_stat="$cache_dir/weather-stat"; f_temp="$cache_dir/weather-degree"
+f_hex="$cache_dir/weather-hex";   f_icon="$cache_dir/weather-icon"
+LAT=""; LON=""
+[ -f "$HOME/.config/eww/weather.conf" ] && . "$HOME/.config/eww/weather.conf"
+fallback() {
+  [ -s "$f_stat" ] || echo "Weather unavailable" > "$f_stat"
+  [ -s "$f_icon" ] || echo "󰖐" > "$f_icon"
+  [ -s "$f_temp" ] || echo "-" > "$f_temp"
+  [ -s "$f_hex"  ] || echo "#8a8a8a" > "$f_hex"
+}
+get_data() {
+  [ -n "$LAT" ] && [ -n "$LON" ] || { fallback; return; }
+  local j code temp desc icon hex
+  j=$(curl -sf --max-time 8 "https://api.open-meteo.com/v1/forecast?latitude=$LAT&longitude=$LON&current=temperature_2m,weather_code&timezone=auto") || { fallback; return; }
+  temp=$(printf '%s' "$j" | jq -r '.current.temperature_2m | round' 2>/dev/null)
+  code=$(printf '%s' "$j" | jq -r '.current.weather_code' 2>/dev/null)
+  [ -n "$temp" ] && [ "$temp" != "null" ] || { fallback; return; }
+  case "$code" in
+    0)        desc="Clear sky";        icon="󰖙"; hex="#e0ad65" ;;
+    1|2)      desc="Partly cloudy";    icon="󰖕"; hex="#d9d9d9" ;;
+    3)        desc="Overcast";         icon="󰖐"; hex="#b8b8b8" ;;
+    45|48)    desc="Fog";              icon="󰖑"; hex="#8a8a8a" ;;
+    51|53|55|56|57) desc="Drizzle";    icon="󰖗"; hex="#b8b8b8" ;;
+    61|63|65|66|67|80|81|82) desc="Rain"; icon="󰖗"; hex="#b8b8b8" ;;
+    71|73|75|77|85|86) desc="Snow";    icon="󰖘"; hex="#e6e6e6" ;;
+    95|96|99) desc="Thunderstorm";     icon="󰖓"; hex="#c8c8c8" ;;
+    *)        desc="Cloudy";           icon="󰖐"; hex="#b8b8b8" ;;
+  esac
+  echo "$icon" > "$f_icon"; echo "$desc" > "$f_stat"; echo "${temp}°C" > "$f_temp"; echo "$hex" > "$f_hex"
+}
+if [ -n "$LAT" ] && [ -n "$LON" ]; then
+  if [ ! -s "$f_stat" ] || [ -n "$(find "$f_stat" -mmin +8 2>/dev/null)" ]; then get_data; else fallback; fi
+else
+  echo "Set LAT and LON in ~/.config/eww/weather.conf" > "$f_stat"
+  echo "-" > "$f_temp"; echo "󰖐" > "$f_icon"; echo "#8a8a8a" > "$f_hex"
+fi
+case "$1" in
+  --getdata) get_data ;;
+  --icon) cat "$f_icon" ;;
+  --temp) cat "$f_temp" ;;
+  --stat) cat "$f_stat" ;;
+  --hex)  cat "$f_hex"; exec tail -n0 -F "$f_hex" ;;
+esac

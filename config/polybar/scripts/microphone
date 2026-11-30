@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shows an icon only while something is recording from a microphone. Silent if nothing/unavailable.
+n=$(pactl list short source-outputs 2>/dev/null | wc -l)
+if [ "${n:-0}" -gt 0 ]; then echo "󰍬"; else echo ""; fi

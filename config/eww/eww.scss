@@ -1,0 +1,33 @@
+/** Colors *******************************************/
+$bg: #000000;
+$bg-alt: #000000;
+$fg: #e6e6e6;
+$fg-alt: #b8b8b8;
+$red: #e06c75;
+$green: #d9d9d9;
+$yellow: #d9d9d9;
+$orange: #c8c8c8;
+$blue: #d9d9d9;
+$purple: #a8a8a8;
+$cyan: #b8b8b8;
+$gray: #6b6b6b;
+$gray-alt: #1a1a1a;
+
+@import "./System-Menu/eww.scss";
+@import "./Player/eww.scss";
+@import "./Misc/eww.scss";
+@import "./Main/eww.scss";
+/* ---- v6: transparent window shells, rounded panels (corners stay clean, no boxy rectangles) ---- */
+.system-menu, .tips, .main, .player, .lyrics, .visualizer, .powermenu-window { background-color: transparent; }
+.main-system-box { background-color: $bg; border-radius: 18px; }
+.tips-box { background-color: $bg; border-radius: 16px; }
+.main-window-box { border-radius: 18px; }
+.player-main-box, .lyrics-main-box, .main-album-box { border-radius: 18px; }
+.date-box, .weather-box, .stats-box, .critical-stuff-box, .music-art-box, .music-controls-box, .profile-stuff-box { border-radius: 16px; }
+
+/* MRV8 BEGIN */
+/* ---- v10: no flicker, clean cards ---- */
+.music-art-box, .music-art-box * { transition: none; }
+.music-title, .music-artist, .music-length { text-shadow: 0 1px 3px rgba(0,0,0,0.95); }
+.shot-flash { background-color: rgba(255,255,255,0.40); }
+/* MRV8 END */

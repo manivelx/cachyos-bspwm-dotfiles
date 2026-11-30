@@ -1,0 +1,5 @@
+#!/bin/bash
+# A lone tap of the Super key sends Alt+F1 (sxhkd: toggle the rofi launcher).
+pkill -x xcape; sleep 0.3
+command -v xcape >/dev/null 2>&1 || { echo "xcape missing" >> /tmp/super-launcher.log; exit 0; }
+exec xcape -t 400 -e 'Super_L=Alt_L|F1' 2>>/tmp/super-launcher.log

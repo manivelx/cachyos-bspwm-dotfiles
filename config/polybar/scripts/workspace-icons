@@ -1,0 +1,20 @@
+#!/bin/bash
+# One compact icon per BSPWM desktop; the first app determines the icon.
+active=$(bspc query -D -d focused --names 2>/dev/null)
+for d in $(bspc query -D --names 2>/dev/null); do
+  wid=$(bspc query -N -d "$d" -n .window 2>/dev/null | head -1)
+  cls=""
+  [ -n "$wid" ] && cls=$(xprop -id "$wid" WM_CLASS 2>/dev/null | sed -E 's/.* = "[^"]*", "([^"]*)".*/\1/' | tr '[:upper:]' '[:lower:]')
+  case "$cls" in
+    *firefox*|*chrom*|*browser*) glyph="" ;;
+    *code*|*codium*|*kate*) glyph="󰨞" ;;
+    *kitty*|*alacritty*|*terminal*) glyph="" ;;
+    *thunar*|*dolphin*|*file*) glyph="" ;;
+    *vlc*) glyph="󰕼" ;;
+    *chatgpt*) glyph="󰭹" ;;
+    *) [ -n "$wid" ] && glyph="󰆧" || glyph="○" ;;
+  esac
+  if [ "$d" = "$active" ]; then color="#e6c36c"; elif [ -n "$wid" ]; then color="#ffffff"; else color="#555555"; fi
+  printf '%%{A1:bspc desktop -f %s:}%%{T6}%%{F%s}%s%%{F-}%%{T-}%%{A} ' "$d" "$color" "$glyph"
+done
+printf '\n'

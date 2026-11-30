@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+# mr-clipd: clipboard history. daemon | list | count | pick N | clear.  Text + images, newest first, 60 entries.
+import os, sys, time, json, hashlib, subprocess, struct
+D = os.path.expanduser("~/.cache/mr-clip"); IDX = D + "/index.json"; MAX = 60
+os.makedirs(D, exist_ok=True)
+def sh(*a):
+    try:
+        r = subprocess.run(a, capture_output=True, timeout=3)
+        return r.stdout if r.returncode == 0 else b""
+    except Exception: return b""
+def load():
+    try: return json.load(open(IDX))
+    except Exception: return []
+def save(x): json.dump(x, open(IDX + ".tmp", "w")); os.replace(IDX + ".tmp", IDX)
+def add(kind, data):
+    h = hashlib.sha1(data).hexdigest()[:16]; ext = "png" if kind == "img" else "txt"
+    p = f"{D}/{h}.{ext}"
+    if not os.path.exists(p): open(p, "wb").write(data)
+    x = [e for e in load() if e["id"] != h]; x.insert(0, {"id": h, "kind": kind, "ts": int(time.time())})
+    for e in x[MAX:]:
+        try: os.unlink(f"{D}/{e['id']}." + ("png" if e["kind"] == "img" else "txt"))
+        except Exception: pass
+    save(x[:MAX])
+def daemon():
+    last = None
+    while True:
+        tg = sh("xclip", "-selection", "clipboard", "-o", "-t", "TARGETS").decode(errors="ignore").split()
+        data = b""; kind = ""
+        if "image/png" in tg:
+            data = sh("xclip", "-selection", "clipboard", "-o", "-t", "image/png"); kind = "img"
+            if len(data) > 8_000_000: data = b""
+        elif any(t in tg for t in ("UTF8_STRING", "text/plain", "STRING")):
+            data = sh("xclip", "-selection", "clipboard", "-o"); kind = "txt"
+            if not data.strip() or len(data) > 200_000: data = b""
+        if data:
+            h = hashlib.sha1(data).hexdigest()
+            if h != last: last = h; add(kind, data)
+        time.sleep(0.6)
+def path(e): return f"{D}/{e['id']}." + ("png" if e["kind"] == "img" else "txt")
+def png_size(p):
+    try:
+        b = open(p, "rb").read(32); return struct.unpack(">II", b[16:24])
+    except Exception: return (0, 0)
+def listing():
+    out = sys.stdout.buffer
+    for e in load():
+        p = path(e)
+        if not os.path.exists(p): continue
+        if e["kind"] == "img":
+            w, h = png_size(p); row = f"Image   {w} x {h}".encode() + b"\0icon\x1f" + p.encode()
+        else:
+            s = " ".join(open(p, errors="ignore").read(400).split())[:150]
+            row = ((s or "(blank)").encode(errors="ignore") + b"\0icon\x1f" + b"text-x-generic")
+        out.write(row + b"\n")
+    out.flush()
+def pick(n):
+    x = [e for e in load() if os.path.exists(path(e))]
+    e = x[int(n)]; p = path(e)
+    args = ["xclip", "-selection", "clipboard", "-i"] + (["-t", "image/png"] if e["kind"] == "img" else []) + [p]
+    subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+c = sys.argv[1] if len(sys.argv) > 1 else ""
+if c == "daemon": daemon()
+elif c == "list": listing()
+elif c == "count": print(len([1 for e in load() if os.path.exists(path(e))]))
+elif c == "pick": pick(sys.argv[2])
+elif c == "clear":
+    for e in load():
+        try: os.unlink(path(e))
+        except Exception: pass
+    save([])

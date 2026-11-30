@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# power profile: power-profiles-daemon when it works, otherwise the CPU governor (asks once via pkexec)
+S="$HOME/.cache/eww/power-mode"; mkdir -p "$(dirname "$S")"
+get() {
+  if command -v powerprofilesctl >/dev/null 2>&1 && m=$(powerprofilesctl get 2>/dev/null) && [ -n "$m" ]; then echo "$m"
+  else cat "$S" 2>/dev/null || echo balanced; fi
+}
+set_mode() {
+  if command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set "$1" 2>/dev/null; then echo "$1" > "$S"; return 0; fi
+  g=schedutil; [ "$1" = performance ] && g=performance
+  for c in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do [ -w "$c" ] && echo "$g" > "$c" && ok=1; done
+  [ -z "$ok" ] && command -v cpupower >/dev/null 2>&1 && pkexec cpupower frequency-set -g "$g" >/dev/null 2>&1 && ok=1
+  [ -n "$ok" ] && echo "$1" > "$S"
+}
+MODE=$(get)
+case "$1" in
+  --toggle) if [ "$MODE" = performance ]; then set_mode balanced; else set_mode performance; fi
+            eww poll profiles-icon profiles-mode >/dev/null 2>&1 ;;
+  --mode) echo "$MODE" ;;
+  --icon) if [ "$MODE" = performance ]; then echo "󰔡"; else echo "󰔢"; fi ;;
+esac

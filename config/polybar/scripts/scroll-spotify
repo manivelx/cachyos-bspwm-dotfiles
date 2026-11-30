@@ -1,0 +1,3 @@
+#!/bin/bash
+# no zscroll needed: prints the icon only while spotify is open
+while true; do "$(dirname "$0")/get-spotify-status"; sleep 2; done

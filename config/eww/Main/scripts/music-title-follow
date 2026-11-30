@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Emit title only when the selected MPRIS player's metadata changes.
+last=""
+while :; do
+  player=$("$HOME/.config/eww/media-ctl" pick)
+  value="Nothing is playing"
+  if [ -n "$player" ]; then
+    status=$(playerctl -p "$player" status 2>/dev/null || true)
+    if [ "$status" = "Playing" ] || [ "$status" = "Paused" ]; then
+      value=$(playerctl -p "$player" metadata --format '{{title}}' 2>/dev/null || true)
+      [ -n "$value" ] || value="Nothing is playing"
+    fi
+  fi
+  if [ "$value" != "$last" ]; then printf '%s\n' "$value"; last="$value"; fi
+  sleep 1
+done

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keyboard-only recovery when the X input device stops delivering clicks.
+set -eu
+device_name='SIGMACHIP USB Mouse'
+device_id=$(xinput list --id-only "$device_name" 2>/dev/null | head -n 1 || true)
+if [ -z "$device_id" ]; then
+    notify-send -u critical 'Mouse recovery' 'The SIGMACHIP mouse is not visible to X. Reconnect it or try another USB port.'
+    exit 1
+fi
+xinput disable "$device_id" 2>/dev/null || true
+sleep 0.2
+xinput enable "$device_id"
+notify-send -u low 'Mouse recovery' 'Mouse input was reset. If clicks still fail, reconnect the mouse or receiver.'

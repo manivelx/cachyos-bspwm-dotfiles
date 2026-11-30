@@ -1,0 +1,22 @@
+#!/bin/bash
+cd "$HOME/.config/eww" || exit 1
+last_key=""
+last_path="Main/images/default-music.svg"
+fallback="Main/images/default-music.svg"
+while true; do
+  player=$("$HOME/.config/eww/media-ctl" pick)
+  if [ -z "$player" ]; then
+    if [ "$last_path" != "$fallback" ]; then printf '%s\n' "$fallback"; last_path="$fallback"; fi
+    last_key=""; sleep 1; continue
+  fi
+  key=$(playerctl -p "$player" metadata --format '{{playerName}}|{{mpris:trackid}}|{{mpris:artUrl}}|{{title}}' 2>/dev/null)
+  if [ -n "$key" ] && [ "$key" != "$last_key" ]; then
+    sleep 0.35
+    path=$("$HOME/.config/eww/Main/scripts/music-art")
+    if [ "$path" != "$fallback" ] || [ "$last_path" = "$fallback" ]; then
+      if [ "$path" != "$last_path" ]; then printf '%s\n' "$path"; last_path="$path"; fi
+    fi
+    last_key="$key"
+  fi
+  sleep 1
+done

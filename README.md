@@ -1,0 +1,49 @@
+# CachyOS BSPWM dotfiles
+
+A curated, reinstallable CachyOS/X11 desktop setup based on BSPWM, SXHKD, Polybar, Eww, Picom, Rofi, Dunst, and Plank. The visual palette is black, white, and gold. It includes the dashboard and system centre, five workspaces, app shortcuts, a transparent Plank theme with zoom, clipboard history, GTK/Qt preferences, Thunar settings, terminal defaults, Fastfetch, and the Orbital lock/login assets.
+
+## Install
+
+From CachyOS with a working network connection and an account with `sudo` access:
+
+```bash
+git clone https://github.com/manivelx/cachyos-bspwm-dotfiles.git ~/.local/share/cachyos-bspwm-dotfiles
+cd ~/.local/share/cachyos-bspwm-dotfiles
+bash install.sh                         # review the dry-run plan
+bash install.sh --apply                 # packages, user configs, Orbital login theme
+```
+
+The package step installs CachyOS packages with `pacman` and Eww/BSPWM extras with `paru`. Review package prompts before accepting. The installer does not restart or enable SDDM. At the next login screen, select the **BSPWM** session.
+
+By default, apply backs up a conflicting managed SDDM drop-in, installs the bundled Orbital theme only if no Orbital theme already exists, and selects it for SDDM. It does not restart SDDM, so the change takes effect at the next login screen. Use `--no-orbital-sddm` to keep SDDM unchanged. Undo with `bash install.sh --rollback`.
+
+To apply configs without packages or SDDM changes: `bash install.sh --apply --no-packages --no-orbital-sddm`.
+
+## Orbital screen lock
+
+The repo includes the Orbital Qylock theme and the Quickshell lock-screen files. On Wayland, `Super+L` can use the Orbital session lock. On the configured BSPWM/X11 session, `Super+L` uses XSecureLock: Qylock's X11 mode is a fullscreen window and does not provide the same session-lock guarantee, so it is not used as the X11 lock. This preserves the secure lock behavior and prevents other desktop windows from remaining interactive behind a fake lock screen. The Orbital SDDM login theme is selected by default during install.
+
+## Undo user configuration
+
+```bash
+bash ~/.local/share/cachyos-bspwm-dotfiles/install.sh --rollback
+```
+
+The installer stores replaced files and the original Plank settings in `~/.local/state/cachyos-bspwm-dotfiles/`. Rollback restores those files and removes only symlinks that still point into this repository. Package installation is not undone; remove packages separately if you choose. Backups are intentionally retained.
+
+## Personal setup
+
+- Weather is disabled until you set your own coordinates. Copy `~/.config/eww/weather.conf.example` to `~/.config/eww/weather.conf` and fill in `LAT`, `LON`, and `LOCATION`. Open-Meteo needs no API key.
+- Add an optional wallpaper at `~/.wallpapers/wall.png` (or `.jpg`/`.jpeg`). Without one, BSPWM uses a black background.
+- For gold Papirus folders, after installation run `sudo papirus-folders -C yellow --theme Papirus-Dark`. It changes the installed icons in `/usr/share/icons` and is not run automatically. Restore stock folders with `sudo papirus-folders -C default --theme Papirus-Dark`.
+- The GTK theme is `MR-Black`; Qt uses its matching `MR-Black` scheme. Papirus-Dark and the bundled Bibata cursor are used for icons and cursor.
+
+## What the installer leaves alone
+
+It does not edit GRUB, the kernel, NVIDIA drivers, EDID/display profiles, unrelated system services, or unrelated user settings. SDDM is changed only as needed to select Orbital; `--no-orbital-sddm` skips this. It does not delete logs, caches, backups, or other files. Config files are linked individually so unrelated files in the same config directories remain in place.
+
+## Portability and redistribution
+
+The repository excludes machine-specific display settings, personal bookmarks, browser/application profiles, clipboard data, histories, logs, cache, wallpaper files, and local weather coordinates. The home folder is not copied wholesale. License texts are included for Poppins, Outfit, Feather, Material Design Icons, Bibata, and Qylock. The local MR-Black theme and MR glyph fonts came from the existing desktop and still need an explicit redistribution/license decision before publishing. No repository-wide license is asserted here.
+
+Panel geometry is tuned for the source setup's 1920×1080 display and may need adjustment at other resolutions.

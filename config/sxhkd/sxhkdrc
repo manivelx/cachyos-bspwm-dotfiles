@@ -1,0 +1,156 @@
+# ============================================================================
+#  sxhkd keybinds - black/compact edition.  Mod = Super (Windows key)
+#  Reload after editing:  Super + Escape
+# ============================================================================
+
+# ---- apps -------------------------------------------------------------------
+super + {t,Return}
+	alacritty
+super + y
+	kitty
+super + g
+	chatgpt
+super + c
+	code --new-window
+super + shift + Return
+	alacritty --class float-term -o 'window.dimensions={columns=100,lines=28}'
+super + {space,r}
+	rofi -show drun
+super + shift + d
+	rofi -show drun
+super + w
+	firefox
+super + o
+	chromium
+super + k
+	setsid -f kate >/tmp/kate.log 2>&1
+super + m
+	$HOME/.config/eww/popup player
+super + e
+	thunar
+super + d
+	kdeconnect-app
+super + v
+	$HOME/.config/rofi/clipboard.sh
+super + b
+	pkill -x btop || alacritty --class float-term -e btop
+super + n
+	$HOME/.config/eww/System-Menu/launch
+super + x
+	$HOME/.config/eww/toggle-power-menu
+super + shift + e
+	$HOME/.config/eww/toggle-power-menu
+# a lone tap of the Super key is turned into Alt+F1 by xcape (see bspwm/scripts/super-launcher)
+alt + F1
+	rofi -show drun
+super + l
+	$HOME/.scripts/lock-orbital
+
+# Keyboard-only recovery if the USB mouse stops delivering clicks
+super + ctrl + shift + m
+	$HOME/.config/bspwm/scripts/recover-mouse
+
+# ---- session ----------------------------------------------------------------
+super + Escape
+	pkill -USR1 -x sxhkd
+super + shift + r
+	bspc wm -r
+super + shift + ctrl + q
+	$HOME/.config/bspwm/scripts/logout
+# ---- windows ----------------------------------------------------------------
+super + q
+	bspc node -c
+super + shift + q
+	bspc node -k
+alt + F4
+	bspc node -c
+super + f
+	bspc node -t ~fullscreen
+super + shift + space
+	bspc node -t ~floating
+super + shift + t
+	bspc node -t tiled
+super + shift + m
+	bspc desktop -l next
+super + shift + g
+	bspc node -s biggest.window
+super + ctrl + {m,x,y,z}
+	bspc node -g {marked,locked,sticky,private}
+
+# focus / swap windows: Alt + h j k l   (Shift = swap)
+alt + {_,shift + }{h,j,k,l}
+	bspc node -{f,s} {west,south,north,east}
+super + shift + {c,v}
+	bspc node -f {next,prev}.local.!hidden.window
+super + {grave,Tab}
+	bspc {node,desktop} -f last
+alt + Tab
+	bash ~/.config/rofi/window-switcher/window-switcher.sh
+
+# ---- desktops ---------------------------------------------------------------
+super + {1-9}
+	$HOME/.config/bspwm/scripts/desktop-key focus {1-9}
+super + shift + {1-9}
+	$HOME/.config/bspwm/scripts/desktop-key move {1-9}
+# Super + Left/Right or Super + scroll = previous/next workspace
+super + {Left,Right}
+	bspc desktop -f {prev,next}.local
+super + button{4,5}
+	bspc desktop -f {prev,next}.local
+super + shift + {Left,Right}
+	bspc node -d {prev,next}.local --follow
+
+# ---- preselect / resize -----------------------------------------------------
+super + ctrl + {h,j,k,l}
+	bspc node -p {west,south,north,east}
+super + ctrl + {1-9}
+	bspc node -o 0.{1-9}
+super + ctrl + space
+	bspc node -p cancel
+super + alt + {h,j,k,l}
+	bspc node -z {left -20 0,bottom 0 20,top 0 -20,right 20 0}
+super + alt + shift + {h,j,k,l}
+	bspc node -z {right -20 0,top 0 20,bottom 0 -20,left 20 0}
+
+# ---- gaps: Super + minus / equal (live), Super + 0 resets -------------------
+super + {minus,equal}
+	bspc config -d focused window_gap $(( $(bspc config -d focused window_gap) {-,+} 2 ))
+super + 0
+	bspc config -d focused window_gap 4
+
+# ---- media / screenshots ----------------------------------------------------
+XF86AudioPlay
+	$HOME/.config/eww/media-ctl play-pause
+XF86AudioPause
+	playerctl pause
+XF86AudioNext
+	$HOME/.config/eww/media-ctl next
+XF86AudioPrev
+	$HOME/.config/eww/media-ctl previous
+XF86AudioRaiseVolume
+	pactl set-sink-volume @DEFAULT_SINK@ +5% && $HOME/.config/eww/Misc/scripts/volume
+XF86AudioLowerVolume
+	pactl set-sink-volume @DEFAULT_SINK@ -5% && $HOME/.config/eww/Misc/scripts/volume
+XF86AudioMute
+	pactl set-sink-mute @DEFAULT_SINK@ toggle && $HOME/.config/eww/Misc/scripts/volume
+
+# every screenshot is saved to ~/Pictures/Screenshots AND copied to the clipboard
+Print
+	$HOME/.scripts/screenshot area
+super + shift + s
+	$HOME/.scripts/screenshot area
+shift + Print
+	$HOME/.scripts/screenshot full
+super + Print
+	$HOME/.scripts/screenshot full
+
+# ---- right-click desktop menu -----------------------------------------------
+~button3
+	xqp 0 $(xdo id -N Bspwm -n root) && jgmenu_run
+
+# mr-v10: screenshot after 4 s (open the launcher / clipboard meanwhile - they grab the keyboard)
+ctrl + Print
+	$HOME/.scripts/screenshot delay
+
+super + ctrl + shift + {Left,Up,Right,Down}
+	bspc node -d {prev,next,next,prev}.local --follow

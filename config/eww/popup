@@ -1,0 +1,10 @@
+#!/bin/bash
+# popup NAME [more windows]  - toggles an eww panel below the bar (slide-down reveal)
+cd "$HOME/.config/eww" || exit 1
+name="$1"; shift
+if eww active-windows 2>/dev/null | grep -q ": $name$"; then "$HOME/.config/eww/closeall"; exit 0; fi
+"$HOME/.config/eww/closeall"
+eww open-many "$name" "$@"
+sleep 0.07
+eww update "reveal-$name=true" >/dev/null 2>&1
+( sleep 0.45; eww update "poll-$name=true" >/dev/null 2>&1 ) >/dev/null 2>&1 &

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Super+L -> Orbital/qylock lock if found, else the normal lock.
+QY="$HOME/.local/share/quickshell-lockscreen/lock.sh"
+# The Quickshell fullscreen fallback is not a secure locker on X11: it does not
+# own a server-side keyboard/pointer grab. Use XSecureLock there; keep Orbital
+# for Wayland, where WlSessionLock provides the compositor lock protocol.
+session_type="${XDG_SESSION_TYPE:-}"
+if [ -z "$session_type" ] && command -v loginctl >/dev/null 2>&1; then
+  sid="${XDG_SESSION_ID:-$(loginctl list-sessions --no-legend 2>/dev/null | awk -v u="$(id -un)" '$3 == u {print $1; exit}')}"
+  session_type="$(loginctl show-session "$sid" -p Type --value 2>/dev/null || true)"
+fi
+if [ "$session_type" = "x11" ] || [ "$session_type" = "X11" ]; then
+  if command -v xsecurelock >/dev/null 2>&1; then exec xsecurelock; fi
+  notify-send -u critical "Screen lock unavailable" "XSecureLock is missing; refusing the insecure X11 fullscreen fallback."
+  exit 127
+fi
+try() { local c="$1"; [ -n "$c" ] && [ -e "$c" ] && [ "$c" != "$0" ] || return 1
+        case "$c" in *.sh) bash "$c" ;; *) [ -x "$c" ] && "$c" ;; esac; }
+for c in "$QY" "$HOME/.local/bin/orbital-lock" "$HOME/.local/bin/qylock" "$HOME/.local/bin/lock-now" "$HOME/.local/bin/lock"; do
+  try "$c" && exit 0
+done
+if [ -x "$HOME/.scripts/lock" ]; then exec "$HOME/.scripts/lock"; fi
+command -v loginctl >/dev/null && exec loginctl lock-session
+notify-send -u low "Lock" "No lock script found"

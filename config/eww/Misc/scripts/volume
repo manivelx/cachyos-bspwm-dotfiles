@@ -1,0 +1,12 @@
+#!/bin/sh
+# on-screen volume indicator (pactl)
+for pid in $(pidof -x volume); do [ $pid != $$ ] && kill -9 $pid; done >/dev/null 2>&1
+eww update volume-hidden=true; eww open volume-indicator
+lvl=$(pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d '%')
+eww update volume-level=${lvl:-0}
+if pactl get-sink-mute @DEFAULT_SINK@ | grep -qi yes; then eww update volume-muted=true; else eww update volume-muted=false; fi
+eww update volume-hidden=false
+sleep 2
+eww update volume-hidden=true
+sleep 1
+eww close volume-indicator

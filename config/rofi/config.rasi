@@ -1,0 +1,131 @@
+configuration{
+    modi: "run,drun,window";
+    lines: 4;
+    font: "Poppins 11";
+    show-icons: true;
+    icon-theme: "Papirus";
+    terminal: "alacritty";
+    drun-display-format: "{name}";
+    location: 0;
+    disable-history: false;
+    hide-scrollbar: true;
+    display-drun: " 󰵆  Apps ";
+    display-run: " 󰆍  Run ";
+    display-window: " 󱂬  Window";
+    sidebar-mode: true;
+    kb-cancel: "Escape,Control+g,Control+bracketleft,Alt+F1,Super+space,Super+r";
+}
+
+@theme "black"
+/* >>> mr-v7 no-blue >>> */
+* { blue: #d9d9d9; green: #d9d9d9; fg-col2: #d9d9d9; }
+/* <<< mr-v7 no-blue <<< */
+
+element-text, element-icon , mode-switcher {
+    background-color: inherit;
+    text-color:       inherit;
+    
+}
+
+window {
+    location: north;
+    anchor: north;
+    y-offset: 72px;
+    height: 340px;
+    border: 0px;
+    padding: 0px;
+    background-color: transparent;
+    border-radius: 0px;
+}
+
+mainbox {
+    background-color: @bg-col;
+    border: 1px;
+    border-color: #2a2a2a;
+    border-radius: 15px;
+    padding: 8px;
+    children: [ mode-switcher, inputbar, listview ];
+}
+
+inputbar {
+    children: [prompt,entry];
+    background-color: @bg-col;
+    border-radius: 5px;
+    padding: 2px;
+}
+
+prompt {
+    background-color: @blue;
+    padding: 6px;
+    text-color: @bg-col;
+    border-radius: 5px;
+    margin: 12px 0px 0px 12px;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str: ":";
+}
+
+entry {
+    padding: 6px;
+    margin: 12px 0px 0px 8px;
+    text-color: @fg-col;
+    background-color: @bg-col;
+}
+
+listview {
+    border: 0px 0px 0px;
+    padding: 10 10 0;
+    margin: 10 10 0 10;
+    columns: 4;
+    spacing: 8;
+    background-color: @bg-col;
+}
+
+element {
+    padding: 5px;
+    background-color: @bg-col;
+    text-color: @fg-col  ;
+    orientation: vertical;
+    spacing: 10;
+}
+
+element-icon {
+    size: 40px;
+    horizontal-align: 0.5;
+}
+
+element selected {
+    background-color:  @fg-col2 ;
+    text-color: @bg-col  ;
+    border-radius: 8px;
+}
+
+element-text {
+    vertical-align: 0.5;
+    horizontal-align: 0.5;
+    expand: true;
+    font: "Poppins Bold 10";
+  }
+
+mode-switcher {
+    spacing: 0;
+    margin: 5 10 5 10;
+    padding: 6 30 4 30;
+  }
+
+button {
+    padding: 10px;
+    background-color: @bg-col-light;
+    text-color: @fg-col;
+    vertical-align: 0.5; 
+    horizontal-align: 0.5;
+}
+
+button selected {
+  background-color:  @green ;
+  text-color: @bg-col;
+  border-radius: 10px;
+}
+/* mr-v8: transparent window, rounded mainbox (smooth corners) */

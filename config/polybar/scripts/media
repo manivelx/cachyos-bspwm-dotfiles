@@ -1,0 +1,12 @@
+#!/bin/bash
+# Show a compact music glyph only while a player is actually playing.
+MODE=${1:-pill}
+BG="#141414"; GOLD="#e0ad65"
+L=""; R=""
+PLAYER=$("$HOME/.config/eww/media-ctl" playing)
+[ -n "$PLAYER" ] || exit 0
+case "$MODE" in
+  pill) printf '%s\n' "◎" ;;
+  L) printf '%s\n' "%{F$BG}${L}%{F-}" ;;
+  R) printf '%s\n' "%{F$BG}${R}%{F-}" ;;
+esac

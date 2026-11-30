@@ -1,0 +1,5 @@
+# Optional weather location (Open-Meteo; no API key required)
+# Copy to ~/.config/eww/weather.conf and set your own coordinates.
+LAT=
+LON=
+LOCATION=

@@ -1,0 +1,15 @@
+#!/bin/bash
+# media-ctl pick|playing|line|play-pause|next|previous|seek SECONDS
+# Always controls the player that is actually PLAYING (never the phone via KDE Connect by accident).
+players() { playerctl -l 2>/dev/null | grep -v '^playerctld$'; }
+playing() { local p; for p in $(players); do [ "$(playerctl -p "$p" status 2>/dev/null)" = Playing ] && { echo "$p"; return; }; done; }
+pick() { local p; p=$(playing); [ -n "$p" ] && { echo "$p"; return; }
+         for p in $(players | grep -vi kdeconnect); do echo "$p"; return; done; players | head -1; }
+case "$1" in
+  pick) pick ;;
+  playing) playing ;;
+  line) p=$(playing); [ -n "$p" ] && playerctl -p "$p" metadata --format '{{artist}}|{{title}}' 2>/dev/null ;;
+  play-pause|next|previous) p=$(pick); [ -n "$p" ] && playerctl -p "$p" "$1" ;;
+  seek) p=$(pick); [ -n "$p" ] && playerctl -p "$p" position "$2" ;;
+esac
+exit 0

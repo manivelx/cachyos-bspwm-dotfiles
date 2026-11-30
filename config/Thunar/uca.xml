@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Open Terminal Here</name>
+    <submenu />
+    <unique-id>1794529227420629-1</unique-id>
+    <command>exo-open --working-directory %f --launch TerminalEmulator</command>
+    <description>Example for a custom action</description>
+    <range />
+    <patterns>*</patterns>
+    <startup-notify />
+    <directories />
+  </action>
+  <action>
+    <icon>edit-copy</icon>
+    <name>Copy as path</name>
+    <unique-id>pcdesk-copypath</unique-id>
+    <command>sh -c 'printf %%s "$1" | xclip -selection clipboard' _ %f</command>
+    <description>Copy the full path to the clipboard</description>
+    <patterns>*</patterns>
+    <directories />
+    <audio-files />
+    <image-files />
+    <other-files />
+    <text-files />
+    <video-files />
+  </action>
+<action><icon>preferences-desktop-wallpaper</icon><name>Set Wallpaper (black desktop)</name><submenu /><unique-id>1969949575057165821-1</unique-id><command>sh -c 'f="$1"; ext="${f##*.}"; mkdir -p "$HOME/.wallpapers"; rm -f "$HOME"/.wallpapers/wall.*; cp "$f" "$HOME/.wallpapers/wall.$ext" &amp;&amp; feh --no-fehbg --bg-fill "$HOME/.wallpapers/wall.$ext"' _ %f</command><description>Set this picture as the desktop wallpaper</description><range /><patterns>*.png;*.jpg;*.jpeg;*.webp;*.PNG;*.JPG;*.JPEG</patterns><image-files /></action></actions>

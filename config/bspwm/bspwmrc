@@ -1,0 +1,132 @@
+#!/bin/sh
+# Syndrizzle hotfiles BSPWM - black / compact edition (24" 1080p)
+
+export TERMINAL=alacritty
+# one cursor theme + size everywhere: desktop, GTK, X resources and SDDM (set by mr-v7, matched to SDDM's look)
+export XCURSOR_SIZE=22
+export XCURSOR_THEME=Bibata-Modern-Mono
+export QT_QPA_PLATFORMTHEME=qt6ct
+
+# >>> mr-v10 single initial BSPWM startup >>>
+# bspwm passes 0 on initial setup and >0 after a restart. Concurrent initial
+# invocations must not repeatedly kill/restart Polybar and Picom.
+if [ "${1:-0}" -eq 0 ]; then
+    _mr_runtime="${XDG_RUNTIME_DIR:-/tmp}"
+    _mr_session="${XDG_SESSION_ID:-${DISPLAY:-x11}}"
+    _mr_session="${_mr_session//[^[:alnum:]_.-]/_}"
+    _mr_lock="$_mr_runtime/mr-bspwm-initial-${_mr_session}.lock"
+    _mr_done="$_mr_runtime/mr-bspwm-initial-${_mr_session}.done"
+    if [ ! -e "$_mr_done" ]; then
+        if mkdir "$_mr_lock" 2>/dev/null; then
+            # Another startup may have completed between our first check and
+            # acquiring the lock. In that case release the lock and stop here.
+            if [ -e "$_mr_done" ]; then rmdir "$_mr_lock" 2>/dev/null || true; exit 0; fi
+            : > "$_mr_done"
+            rmdir "$_mr_lock" 2>/dev/null || true
+        else
+            exit 0
+        fi
+    else
+        exit 0
+    fi
+fi
+# <<< mr-v10 single initial BSPWM startup <<<
+
+# --- X resources (cursor size etc.) --------------------------------------
+[ -f "$HOME/.config/hotfiles-black/Xresources" ] && xrdb -merge "$HOME/.config/hotfiles-black/Xresources"
+
+# --- helper: start once, only if installed -------------------------------
+once() { command -v "$1" >/dev/null 2>&1 && ! pgrep -x "$1" >/dev/null && "$@" & }
+
+# --- core -----------------------------------------------------------------
+pgrep -x sxhkd >/dev/null || sxhkd &
+xsetroot -cursor_name left_ptr &
+
+# wallpaper: ~/.wallpapers/wall.(png|jpg|jpeg) if present, else pure black
+WALL=""
+for f in "$HOME"/.wallpapers/wall.png "$HOME"/.wallpapers/wall.jpg "$HOME"/.wallpapers/wall.jpeg "$HOME"/.wallpapers/black.png; do
+    [ -f "$f" ] && WALL="$f" && break
+done
+if [ -n "$WALL" ] && command -v feh >/dev/null 2>&1; then
+    feh --no-fehbg --bg-fill "$WALL" &
+else
+    xsetroot -solid "#000000" &
+fi
+
+# compositor (needed for the dock zoom). Separate minimal config - your own picom.conf is not touched.
+pkill -x picom; while pgrep -x picom >/dev/null; do sleep 0.1; done
+picom --config "$HOME/.config/picom/black.conf" -b &
+
+# bar + widgets (restart cleanly, never duplicated)
+pkill -x polybar; while pgrep -x polybar >/dev/null; do sleep 0.1; done
+polybar bar &
+pgrep -x eww >/dev/null || eww daemon &
+
+# polkit agent (first one that exists)
+for p in /usr/lib/mate-polkit/polkit-mate-authentication-agent-1 \
+         /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
+         /usr/lib/polkit-kde-authentication-agent-1; do
+    if [ -x "$p" ]; then pgrep -f "$p" >/dev/null || "$p" & break; fi
+done
+
+once xfce4-power-manager
+pgrep -x xfsettingsd >/dev/null || xfsettingsd --daemon --disable-wm-check
+once dunst
+
+# conky desktop widgets (clock card + greeting, recoloured to monochrome)
+"$HOME/.config/conky/Auva/start.sh" &
+# dock (macOS style zoom)
+bash "$HOME/.config/bspwm/scripts/fix-plank" &
+pgrep -x plank >/dev/null || plank &
+
+# Super tapped alone = app launcher (xcape sends Alt+F1 on a lone Super press; sxhkd maps it to rofi)
+bash "$HOME/.config/bspwm/scripts/super-launcher" &
+
+# restore night light / brightness chosen in the control centre
+"$HOME/.config/eww/System-Menu/scripts/display-tune" restore &
+
+# --- bspwm settings -------------------------------------------------------
+bspc monitor -d 1 2 3 4 5
+
+bspc config border_width         0      # no highlight border on the active window
+bspc config window_gap           4
+bspc config border_radius        0      # rounding is done by picom (smooth edges); bspwm's own shape-rounding makes pixel-broken corners
+bspc config top_padding          0
+bspc config bottom_padding       0
+bspc config left_padding         0
+bspc config right_padding        0
+
+bspc config normal_border_color  "#000000"
+bspc config active_border_color  "#000000"
+bspc config focused_border_color "#000000"
+bspc config presel_feedback_color "#6b6b6b"
+
+bspc config split_ratio          0.50
+bspc config borderless_monocle   true
+bspc config gapless_monocle      true
+bspc config focus_follows_pointer true   # hover a window = focus it
+bspc config pointer_follows_focus false
+
+bspc rule -a Peek state=floating
+bspc config external_rules_command "$HOME/.config/bspwm/scripts/external-rules"
+bspc rule -a conky-manager2 state=floating
+bspc rule -a Kupfer.py focus=on
+bspc rule -a Screenkey manage=off
+bspc rule -a Plank manage=off border=off locked=on focus=off follow=off layer=above
+bspc rule -a Rofi state=floating
+bspc rule -a float-term state=floating
+bspc rule -a Blueman-manager state=floating
+bspc rule -a Pavucontrol state=floating
+bspc rule -a Nm-connection-editor state=floating
+
+# >>> mr-v8 >>>
+for c in Xfce4-settings-manager Xfce4-display-settings Xfce4-power-manager-settings Blueberry.py Blueman-manager Pavucontrol Pwvucontrol Nm-connection-editor Lxappearance Arandr Qt5ct Qt6ct Systemsettings Kcmshell5 Kcmshell6; do
+  bspc rule -a "$c" state=floating center=on
+done
+pkill -f float-autoclose 2>/dev/null; "$HOME/.config/bspwm/scripts/float-autoclose" &
+# <<< mr-v8 <<<
+
+# >>> mr-v10 clip >>>
+pkill -x copyq 2>/dev/null
+pgrep -f "mr-clipd daemon" >/dev/null || python3 "$HOME/.config/rofi/mr-clipd" daemon >/dev/null 2>&1 &
+# <<< mr-v10 clip <<<

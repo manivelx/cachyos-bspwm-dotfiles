@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+S=@DEFAULT_SINK@
+vol() { pactl get-sink-volume $S 2>/dev/null | grep -o '[0-9]*%' | head -1 | tr -d '%'; }
+muted() { pactl get-sink-mute $S 2>/dev/null | grep -qi yes; }
+
+case "$1" in
+  --toggle) pactl set-sink-mute $S toggle; eww poll volume-status volume-icon volume volume-slider-indicator >/dev/null 2>&1
+            if muted; then notify-send -u low "Sound" "Muted"; else notify-send -u low "Sound" "Unmuted"; fi ;;
+  --icon)   if muted; then echo "󰖁"; else echo "󰕾"; fi ;;
+  --status) if muted; then echo "Off"; else echo "On"; fi ;;
+esac

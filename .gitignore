@@ -1,0 +1,8 @@
+# Per-user configuration and runtime data
+weather.conf
+*.log
+*.tmp
+.cache/
+state/
+backup*/
+*.tar.gz
