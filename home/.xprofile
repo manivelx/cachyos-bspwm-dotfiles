@@ -1,0 +1,11 @@
+export QT_QPA_PLATFORMTHEME=qt6ct
+
+# pcdesk-numlock
+command -v numlockx >/dev/null 2>&1 && numlockx on
+xmodmap -e 'keycode 104 = Return NoSymbol Return' # pcdesk-kpenter
+
+# >>> mr-qt-env >>>
+# D-Bus / systemd started Qt apps (KDE Connect dialogs, ...) must see the Qt platform theme as well
+export QT_QPA_PLATFORMTHEME=qt6ct
+command -v dbus-update-activation-environment >/dev/null 2>&1 && dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME
+# <<< mr-qt-env <<<

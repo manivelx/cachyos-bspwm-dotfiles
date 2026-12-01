@@ -1,0 +1,73 @@
+#!/bin/bash
+# mr-clickaway: close eww panels and "launch"-ed settings windows on a click outside them.
+RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mr-clickaway"; mkdir -p "$RT"
+LIST="$RT/float.list"
+BAR_H=${MR_BAR_H:-60}        # clicks above this y belong to the top bar
+MARGIN=6                     # px of slack around a window
+MIN_AGE_MS=600               # never close a window in its first 0.6 s
+EWW_NAMES="main system-menu tips powermenu player"
+now_ms() { date +%s%N | cut -c1-13; }
+
+inside() {   # inside <px> <py> <window-id>
+  local px=$1 py=$2 id=$3 X Y WIDTH HEIGHT
+  eval "$(xdotool getwindowgeometry --shell "$id" 2>/dev/null)" || return 1
+  [ -n "${WIDTH:-}" ] || return 1
+  [ "$px" -ge $((X-MARGIN)) ] && [ "$px" -le $((X+WIDTH+MARGIN)) ] && \
+  [ "$py" -ge $((Y-MARGIN)) ] && [ "$py" -le $((Y+HEIGHT+MARGIN)) ]
+}
+
+handle_click() {
+  local px=$1 py=$2 name w ids active any=0 hit=0 id ts pid keep now
+  [ "$py" -lt "$BAR_H" ] && return
+
+  # 1. eww panels: dashboard, system centre, power menu, player
+  active=$(cd "$HOME/.config/eww" 2>/dev/null && eww active-windows 2>/dev/null)
+  for name in $EWW_NAMES; do
+    printf '%s\n' "$active" | grep -q ": $name\$" || continue
+    any=1
+    ids=$(xdotool search --onlyvisible --name "^Eww - $name\$" 2>/dev/null)
+    if [ -z "$ids" ]; then hit=1; continue; fi      # cannot locate it: never close blindly
+    for w in $ids; do inside "$px" "$py" "$w" && hit=1; done
+  done
+  if [ "$any" = 1 ] && [ "$hit" = 0 ]; then "$HOME/.config/eww/closeall" >/dev/null 2>&1; fi
+
+  # 2. settings windows opened through System-Menu/scripts/launch
+  [ -s "$LIST" ] || return
+  now=$(now_ms)
+  : > "$LIST.new"
+  while read -r id ts pid; do
+    [ -n "$id" ] || continue
+    xprop -id "$id" WM_CLASS >/dev/null 2>&1 || continue            # gone: forget it
+    if [ $((now - ts)) -lt $MIN_AGE_MS ]; then echo "$id $ts $pid" >> "$LIST.new"; continue; fi
+    keep=0
+    if inside "$px" "$py" "$id"; then keep=1
+    elif [ -n "$pid" ]; then
+      for w in $(xdotool search --onlyvisible --pid "$pid" 2>/dev/null); do
+        inside "$px" "$py" "$w" && { keep=1; break; }
+      done
+    fi
+    if [ "$keep" = 1 ]; then echo "$id $ts $pid" >> "$LIST.new"; else bspc node "$id" -c 2>/dev/null; fi
+  done < "$LIST"
+  mv -f "$LIST.new" "$LIST"
+}
+
+if [ "${1:-}" = "--click" ]; then handle_click "$2" "$3"; exit 0; fi
+
+exec 9>"$RT/daemon.lock"
+flock -n 9 || exit 0
+want=0
+xinput test-xi2 --root 2>/dev/null | while read -r line; do
+  case "$line" in
+    *RawButtonPress*) want=1 ;;
+    EVENT*) want=0 ;;
+    detail:*)
+      [ "$want" = 1 ] || continue
+      want=0
+      case "${line#detail: }" in
+        1|2|3)
+          read -r px py < <(xdotool getmouselocation 2>/dev/null | sed 's/x:\([0-9]*\) y:\([0-9]*\).*/\1 \2/')
+          [ -n "${px:-}" ] && handle_click "$px" "$py" 9>&-
+          ;;
+      esac ;;
+  esac
+done

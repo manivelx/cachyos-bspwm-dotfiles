@@ -4,16 +4,13 @@ A curated, reinstallable CachyOS/X11 desktop setup based on BSPWM, SXHKD, Polyba
 
 ## Install
 
-From CachyOS with a working network connection and an account with `sudo` access:
+From a fresh CachyOS install with a working network connection and an account with `sudo` access, a single command downloads and runs the installer:
 
 ```bash
-git clone https://github.com/manivelx/cachyos-bspwm-dotfiles.git ~/.local/share/cachyos-bspwm-dotfiles
-cd ~/.local/share/cachyos-bspwm-dotfiles
-bash install.sh                         # review the dry-run plan
-bash install.sh --apply                 # packages, user configs, Orbital login theme
+curl -fsSL https://raw.githubusercontent.com/manivelx/cachyos-bspwm-dotfiles/main/bootstrap.sh | bash -s -- --apply
 ```
 
-The package step installs CachyOS packages with `pacman` and Eww/BSPWM extras with `paru`. Review package prompts before accepting. The installer does not restart or enable SDDM. At the next login screen, select the **BSPWM** session.
+The bootstrap keeps a full local checkout at `~/.local/share/cachyos-bspwm-dotfiles`, so rollback remains available. To review the dry run first, omit `--apply`; then run the saved `install.sh --apply`. The package step installs CachyOS packages with `pacman` and Eww/BSPWM extras with `paru`. It includes the Python modules used by the lyrics widget (`python-requests` and `python-pytz`). Review package prompts before accepting, then select **BSPWM** at the login screen.
 
 By default, apply backs up a conflicting managed SDDM drop-in, installs the bundled Orbital theme only if no Orbital theme already exists, and selects it for SDDM. It does not restart SDDM, so the change takes effect at the next login screen. Use `--no-orbital-sddm` to keep SDDM unchanged. Undo with `bash install.sh --rollback`.
 
@@ -21,7 +18,23 @@ To apply configs without packages or SDDM changes: `bash install.sh --apply --no
 
 ## Orbital screen lock
 
-The repo includes the Orbital Qylock theme and the Quickshell lock-screen files. On Wayland, `Super+L` can use the Orbital session lock. On the configured BSPWM/X11 session, `Super+L` uses XSecureLock: Qylock's X11 mode is a fullscreen window and does not provide the same session-lock guarantee, so it is not used as the X11 lock. This preserves the secure lock behavior and prevents other desktop windows from remaining interactive behind a fake lock screen. The Orbital SDDM login theme is selected by default during install.
+The repo includes the Orbital Quickshell lock and Orbital SDDM theme. `Super+L` starts the Orbital lock on the configured BSPWM/X11 session, with XSecureLock as a fallback if Orbital fails to start. The lock script hides the panel and dock while locked and restores them on exit. The Orbital SDDM login theme is selected by default during install. If a lock session hangs, switch to a TTY with `Ctrl+Alt+F3` and run `pkill -f lock_shell.qml; ~/.local/bin/mr-lock-restore`.
+
+## Screenshots
+
+![Desktop](docs/screenshots/desktop.png)
+
+![Application launcher](docs/screenshots/launcher.png)
+
+![Clipboard history](docs/screenshots/clipboard.png)
+
+![System centre](docs/screenshots/system-centre.png)
+
+## Colour rules
+
+- Top bar, selection, and highlight are pure white.
+- Gold is reserved for icons, logos, and folders; it is never used for selection.
+- The remaining desktop surfaces use black.
 
 ## Undo user configuration
 

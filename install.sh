@@ -76,6 +76,17 @@ if [[ "$MODE" == rollback ]]; then
     fi
   done < "$manifest"
   if [[ -s "$STATE/dconf-plank.original.ini" ]] && command -v dconf >/dev/null; then dconf load /net/launchpad/plank/ < "$STATE/dconf-plank.original.ini"; fi
+  stamp="$(basename "$manifest" .tsv)"
+  accent_backup="$STATE/backups/$stamp/gsettings-accent.original"
+  if [[ -r "$accent_backup" ]] && command -v gsettings >/dev/null; then
+    original_accent="$(<"$accent_backup")"
+    if [[ "$original_accent" != __unset__ ]]; then
+      original_accent="${original_accent#\'}"; original_accent="${original_accent%\'}"
+      gsettings set org.gnome.desktop.interface accent-color "$original_accent" || echo "Could not restore GNOME accent color automatically."
+    else
+      gsettings reset org.gnome.desktop.interface accent-color || echo "Could not reset GNOME accent color automatically."
+    fi
+  fi
   if [[ -r "$STATE/sddm-orbital/latest" ]]; then bash "$ROOT/scripts/install-sddm-orbital.sh" --rollback; fi
   echo "Rollback finished. Backups are retained."
   exit 0
@@ -92,7 +103,7 @@ packages=(
   xfce4-power-manager xfce4-settings wmctrl brightnessctl pamixer
   pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
   bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
-  chromium kdeconnect maim btop xdo
+  chromium kdeconnect maim btop xdo python-requests python-pytz
 )
 aur_packages=(eww bspwm-rounded-corners-git papirus-folders visual-studio-code-bin xqp)
 
@@ -117,6 +128,10 @@ backup_dir="$STATE/backups/$STAMP"
 manifest="$STATE/manifests/$STAMP.tsv"
 mkdir -p "$(dirname "$manifest")"
 : > "$manifest"
+if command -v gsettings >/dev/null && gsettings list-keys org.gnome.desktop.interface 2>/dev/null | grep -qx accent-color; then
+  gsettings get org.gnome.desktop.interface > "$backup_dir/gsettings-accent.original" || printf '__unset__\n' > "$backup_dir/gsettings-accent.original"
+  gsettings set org.gnome.desktop.interface accent-color 'slate' || echo "Could not set the GNOME accent color to slate."
+fi
 printf '%s\n' "$manifest" > "$latest"
 
 place_link() {
@@ -176,7 +191,16 @@ place_link assets/qylock/themes/clockwork/orbital "$HOME_DIR/.local/share/qylock
 place_link assets/quickshell-lockscreen "$HOME_DIR/.local/share/quickshell-lockscreen"
 place_link themes/MR-Black "$HOME_DIR/.themes/MR-Black"
 place_link icons/Bibata-Modern-Mono "$HOME_DIR/.local/share/icons/Bibata-Modern-Mono"
+while IFS= read -r -d '' icon_dir; do
+  rel="${icon_dir#"$ROOT/icons/Papirus-Dark-Dynamic-Light-e6c36c/"}"
+  place_link "icons/Papirus-Dark-Dynamic-Light-e6c36c/$rel" "$HOME_DIR/.local/share/icons/Papirus-Dark/$rel"
+done < <(find "$ROOT/icons/Papirus-Dark-Dynamic-Light-e6c36c" -mindepth 2 -maxdepth 2 -type d \( -name places -o -name mimetypes \) -print0 | sort -z)
+while IFS= read -r -d '' app_dir; do
+  rel="${app_dir#"$ROOT/"}"
+  place_link "$rel" "$HOME_DIR/.local/share/icons/Papirus-Dark/${rel#icons/Papirus-Dark-Dynamic-Light-e6c36c/}"
+done < <(find "$ROOT/icons/Papirus-Dark-Dynamic-Light-e6c36c" -mindepth 2 -maxdepth 2 -type l -name apps -print0 | sort -z)
 place_link assets/MR-Black.colors "$HOME_DIR/.local/share/color-schemes/MR-Black.colors"
+place_link assets/kde/syntax-highlighting/MR-Black.theme "$HOME_DIR/.local/share/org.kde.syntax-highlighting/themes/MR-Black.theme"
 place_link assets/fonts/Poppins "$HOME_DIR/.local/share/fonts/MR-Desktop-Poppins"
 for font in "$ROOT"/assets/fonts/icons/*.ttf; do
   [[ -e "$font" ]] || continue

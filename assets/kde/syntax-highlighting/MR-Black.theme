@@ -1,0 +1,192 @@
+{
+ "metadata": {
+  "name": "MR Black",
+  "revision": 1,
+  "license": "MIT",
+  "author": "mr"
+ },
+ "text-styles": {
+  "Normal": {
+   "text-color": "#e6e6e6",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Keyword": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": true,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Function": {
+   "text-color": "#e6e6e6",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Variable": {
+   "text-color": "#d9d9d9",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "ControlFlow": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": true,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Operator": {
+   "text-color": "#c8c8c8",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Others": {
+   "text-color": "#c8c8c8",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Comment": {
+   "text-color": "#6b6b6b",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": true,
+   "underline": false,
+   "strike-through": false
+  },
+  "String": {
+   "text-color": "#c8c8c8",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Char": {
+   "text-color": "#c8c8c8",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "DataType": {
+   "text-color": "#d9d9d9",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "DecVal": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "BaseN": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Float": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Constant": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "SpecialChar": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Import": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  },
+  "Error": {
+   "text-color": "#e06c75",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": true,
+   "strike-through": false
+  },
+  "Warning": {
+   "text-color": "#e0ad65",
+   "selected-text-color": "#000000",
+   "bold": false,
+   "italic": false,
+   "underline": false,
+   "strike-through": false
+  }
+ },
+ "editor-colors": {
+  "BackgroundColor": "#000000",
+  "CodeFolding": "#1a1a1a",
+  "BracketMatching": "#2a2a2a",
+  "CurrentLine": "#0f0f0f",
+  "IconBorder": "#000000",
+  "IndentationLine": "#1f1f1f",
+  "LineNumbers": "#555555",
+  "CurrentLineNumber": "#e6e6e6",
+  "MarkBookmark": "#e0ad65",
+  "MarkBreakpointActive": "#e06c75",
+  "MarkBreakpointReached": "#e0ad65",
+  "MarkBreakpointDisabled": "#555555",
+  "MarkExecution": "#e0ad65",
+  "MarkWarning": "#e0ad65",
+  "MarkError": "#e06c75",
+  "ModifiedLines": "#e0ad65",
+  "ReplaceHighlight": "#3a3a3a",
+  "SavedLines": "#8a8a8a",
+  "SearchHighlight": "#3a3a3a",
+  "TextSelection": "#e6e6e6",
+  "Separator": "#2a2a2a",
+  "SpellChecking": "#e06c75",
+  "TabMarker": "#2a2a2a",
+  "TemplateBackground": "#0f0f0f",
+  "TemplatePlaceholder": "#1a1a1a",
+  "TemplateFocusedPlaceholder": "#2a2a2a",
+  "TemplateReadOnlyPlaceholder": "#1a1a1a",
+  "WordWrapMarker": "#1a1a1a"
+ }
+}

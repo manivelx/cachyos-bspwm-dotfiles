@@ -1,24 +1,73 @@
 #!/bin/bash
-# Super+L -> Orbital/qylock lock if found, else the normal lock.
-QY="$HOME/.local/share/quickshell-lockscreen/lock.sh"
-# The Quickshell fullscreen fallback is not a secure locker on X11: it does not
-# own a server-side keyboard/pointer grab. Use XSecureLock there; keep Orbital
-# for Wayland, where WlSessionLock provides the compositor lock protocol.
-session_type="${XDG_SESSION_TYPE:-}"
-if [ -z "$session_type" ] && command -v loginctl >/dev/null 2>&1; then
-  sid="${XDG_SESSION_ID:-$(loginctl list-sessions --no-legend 2>/dev/null | awk -v u="$(id -un)" '$3 == u {print $1; exit}')}"
-  session_type="$(loginctl show-session "$sid" -p Type --value 2>/dev/null || true)"
-fi
-if [ "$session_type" = "x11" ] || [ "$session_type" = "X11" ]; then
-  if command -v xsecurelock >/dev/null 2>&1; then exec xsecurelock; fi
-  notify-send -u critical "Screen lock unavailable" "XSecureLock is missing; refusing the insecure X11 fullscreen fallback."
-  exit 127
-fi
-try() { local c="$1"; [ -n "$c" ] && [ -e "$c" ] && [ "$c" != "$0" ] || return 1
-        case "$c" in *.sh) bash "$c" ;; *) [ -x "$c" ] && "$c" ;; esac; }
-for c in "$QY" "$HOME/.local/bin/orbital-lock" "$HOME/.local/bin/qylock" "$HOME/.local/bin/lock-now" "$HOME/.local/bin/lock"; do
-  try "$c" && exit 0
+# Super+L -> real Orbital lock (Quickshell) on X11, hardened. Falls back to xsecurelock if Orbital cannot run.
+DIR="$HOME/.local/share/quickshell-lockscreen"
+RT="${XDG_RUNTIME_DIR:-/tmp}/mr-lock"; mkdir -p "$RT"; chmod 700 "$RT"
+LOGD="$HOME/.cache/mr-lock"; mkdir -p "$LOGD"; LOG="$LOGD/orbital.log"
+STATE="$RT/state"
+
+exec 9>"$RT/lock.flock"
+flock -n 9 || exit 0                       # one lock at a time
+pgrep -x xsecurelock >/dev/null && exit 0
+
+export USER="${USER:-$(id -un)}" XDG_SESSION_TYPE=x11
+"$HOME/.local/bin/mr-lock-restore" >/dev/null 2>&1   # clean up after a lock that died earlier
+[ -f "$LOG" ] && mv -f "$LOG" "$LOG.1"
+: > "$LOG"
+
+harden() {
+  : > "$STATE"
+  pkill -x rofi 2>/dev/null
+  [ -x "$HOME/.config/eww/closeall" ] && "$HOME/.config/eww/closeall" >/dev/null 2>&1
+  local w
+  for w in $(xdotool search --onlyvisible --class '[Pp]olybar' 2>/dev/null) \
+           $(xdotool search --onlyvisible --class '[Pp]lank' 2>/dev/null); do
+    xdotool windowunmap "$w" >/dev/null 2>&1 && echo "win $w" >> "$STATE"
+  done
+  if command -v dunstctl >/dev/null 2>&1 && dunstctl set-paused true >/dev/null 2>&1; then echo "dunst x" >> "$STATE"; fi
+  local sp; sp=$(pgrep -x sxhkd | head -1)
+  if [ -n "$sp" ]; then
+    { tr '\0' '\n' < "/proc/$sp/cmdline" > "$RT/sxhkd.args"; } 2>/dev/null
+    { tr '\0' '\n' < "/proc/$sp/environ" | grep '^SXHKD_' > "$RT/sxhkd.env"; } 2>/dev/null
+    pkill -x sxhkd
+  fi
+  echo "marker x" >> "$STATE"
+}
+restore() { "$HOME/.local/bin/mr-lock-restore" >/dev/null 2>&1; }
+trap restore EXIT
+
+place() {   # keep the lock window fullscreen, above everything, focused
+  local pid=$1 w
+  while kill -0 "$pid" 2>/dev/null; do
+    for w in $(xdotool search --pid "$pid" 2>/dev/null); do
+      bspc node "$w" -t fullscreen 2>/dev/null
+      bspc node "$w" -l above 2>/dev/null
+      bspc node "$w" -f 2>/dev/null
+    done
+    sleep 1
+  done
+}
+
+harden
+fails=0; ok=0
+while :; do
+  start=$(date +%s)
+  bash "$DIR/lock.sh" >> "$LOG" 2>&1 9>&- &
+  qp=$!
+  place "$qp" 9>&- &
+  wait "$qp"; rc=$?
+  if [ "$rc" -eq 0 ]; then ok=1; break; fi
+  echo "[lock-orbital] orbital exited rc=$rc, restarting" >> "$LOG"
+  if [ $(( $(date +%s) - start )) -lt 5 ]; then fails=$((fails+1)); else fails=0; fi
+  [ "$fails" -ge 3 ] && break
+  sleep 0.3
 done
-if [ -x "$HOME/.scripts/lock" ]; then exec "$HOME/.scripts/lock"; fi
-command -v loginctl >/dev/null && exec loginctl lock-session
-notify-send -u low "Lock" "No lock script found"
+
+if [ "$ok" -ne 1 ]; then
+  echo "[lock-orbital] Orbital could not start, using xsecurelock" >> "$LOG"
+  export XSECURELOCK_AUTH_BACKGROUND_COLOR="#000000" XSECURELOCK_AUTH_FOREGROUND_COLOR="#ffffff"
+  export XSECURELOCK_SAVER=saver_blank XSECURELOCK_BLANK_TIMEOUT=-1 XSECURELOCK_PASSWORD_PROMPT=asterisks
+  xsecurelock 9>&-
+  restore
+  notify-send -u low "Lock" "Orbital failed, used the fallback lock. See ~/.cache/mr-lock/orbital.log" 2>/dev/null
+fi
+exit 0

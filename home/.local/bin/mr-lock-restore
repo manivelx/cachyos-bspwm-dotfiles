@@ -1,0 +1,20 @@
+#!/bin/bash
+# Undo what lock-orbital switched off. Safe to run any time (also if a lock died half way).
+exec 9>&-                                  # never hand the lock file to restarted programs
+RT="${XDG_RUNTIME_DIR:-/tmp}/mr-lock"; STATE="$RT/state"
+[ -f "$STATE" ] || exit 0
+while read -r k v; do
+  case "$k" in
+    win)  xdotool windowmap "$v" >/dev/null 2>&1 ;;
+    dunst) dunstctl set-paused false >/dev/null 2>&1 ;;
+  esac
+done < "$STATE"
+if [ -s "$RT/sxhkd.args" ] && ! pgrep -x sxhkd >/dev/null; then
+  mapfile -t A < "$RT/sxhkd.args"
+  while read -r line; do [ -n "$line" ] && export "$line"; done < "$RT/sxhkd.env" 2>/dev/null
+  setsid -f "${A[@]}" >/dev/null 2>&1
+fi
+sleep 0.3
+pgrep -x sxhkd >/dev/null || setsid -f sxhkd >/dev/null 2>&1
+rm -f "$STATE" "$RT/sxhkd.args" "$RT/sxhkd.env"
+exit 0

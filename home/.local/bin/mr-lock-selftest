@@ -1,0 +1,4 @@
+#!/bin/bash
+# Checks your password the same way the Orbital lock does, without locking anything.
+read -rsp "Password for $(id -un): " pw; echo
+if printf '%s\0' "$pw" | /usr/bin/unix_chkpwd "$(id -un)" nonull; then echo "PASSWORD CORRECT"; else echo "PASSWORD WRONG (or unix_chkpwd refused)"; fi

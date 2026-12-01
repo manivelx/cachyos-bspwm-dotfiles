@@ -123,7 +123,7 @@ bspc rule -a Nm-connection-editor state=floating
 for c in Xfce4-settings-manager Xfce4-display-settings Xfce4-power-manager-settings Blueberry.py Blueman-manager Pavucontrol Pwvucontrol Nm-connection-editor Lxappearance Arandr Qt5ct Qt6ct Systemsettings Kcmshell5 Kcmshell6; do
   bspc rule -a "$c" state=floating center=on
 done
-pkill -f float-autoclose 2>/dev/null; "$HOME/.config/bspwm/scripts/float-autoclose" &
+pkill -f mr-clickaway 2>/dev/null; "$HOME/.config/bspwm/scripts/mr-clickaway" &   # mr-clickaway
 # <<< mr-v8 <<<
 
 # >>> mr-v10 clip >>>

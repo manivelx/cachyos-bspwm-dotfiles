@@ -217,25 +217,8 @@ Item {
         // If a grosshack conversation is already active (the sensor is live),
         // the typed key is fed into it instead of starting a new conversation.
         function login(user, password, sessionIndex) {
-            pam.user = user;
-            if (pam.active) {
-                // Already inside an armed grosshack conversation: feed this
-                // key instead of restarting the scan. The open prompt may
-                // already be waiting, so respond immediately; otherwise stash
-                // it and onResponseRequiredChanged sends it on arrival.
-                if (pam.responseRequired) {
-                    shim.fpTyped = true;
-                    pam.respond(password);
-                    pam.pendingPassword = "";
-                } else {
-                    pam.pendingPassword = password;
-                }
-                return;
-            }
-            shim.fpTyped = false;
-            shim.fingerprintState = "idle";
-            pam.pendingPassword = password;
-            pam.start();
+            // mr-chkpwd: password is verified by unix_chkpwd in a separate process (see verifyPassword)
+            shim.verifyPassword(user, password);
         }
 
         function reboot() { Quickshell.execDetached(["bash", "-c", "if [ -d /run/systemd/system ]; then systemctl reboot; else loginctl reboot; fi"]); }
@@ -443,6 +426,35 @@ Item {
     }
 
     // ── initialization ──────────────────────────────────────────────────────
+    // >>> mr-chkpwd >>>
+    // Password check through unix_chkpwd (the helper pam_unix itself calls), run as its own
+    // process so PAM never runs inside the Qt process. Same signals as before for the theme.
+    Process {
+        id: chk
+        command: ["bash", "-c", 'printf "%s\\0" "$MR_LOCK_PW" | /usr/bin/unix_chkpwd "$MR_LOCK_USER" nonull']
+        onExited: (exitCode, exitStatus) => {
+            chk.environment = ({});
+            shim.fpTyped = false;
+            if (exitCode === 0) {
+                shim.fingerprintUnlock = false;
+                shim.fingerprintState = "success";
+                shim.sddm.loginSucceeded();
+            } else {
+                shim.fingerprintState = "fail";
+                shim.sddm.loginFailed();
+            }
+        }
+    }
+    function verifyPassword(user, password) {
+        if (chk.running)
+            return;
+        shim.fpTyped = true;
+        shim.fingerprintState = "idle";
+        chk.environment = ({ "MR_LOCK_PW": password, "MR_LOCK_USER": user || Quickshell.env("USER") || "" });
+        chk.running = true;
+    }
+    // <<< mr-chkpwd <<<
+
     onThemePathChanged: loadConfig(themePath)
     Component.onCompleted: {
         sessionEnumerator.running = true;
