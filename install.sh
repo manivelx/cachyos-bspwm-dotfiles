@@ -215,6 +215,7 @@ done < <(find "$ROOT/icons/Papirus-Dark-Dynamic-Light-e6c36c" -mindepth 2 -maxde
 place_link assets/MR-Black.colors "$HOME_DIR/.local/share/color-schemes/MR-Black.colors"
 place_link assets/kde/syntax-highlighting/MR-Black.theme "$HOME_DIR/.local/share/org.kde.syntax-highlighting/themes/MR-Black.theme"
 place_link assets/fonts/Poppins "$HOME_DIR/.local/share/fonts/MR-Desktop-Poppins"
+place_link "assets/fonts/Big-John/BIG JOHN.otf" "$HOME_DIR/.local/share/fonts/BIG JOHN.otf"
 for font in "$ROOT"/assets/fonts/icons/*.ttf; do
   [[ -e "$font" ]] || continue
   place_link "${font#"$ROOT"/}" "$HOME_DIR/.local/share/fonts/MR-Desktop-Icons/$(basename "$font")"
@@ -229,6 +230,9 @@ if command -v dconf >/dev/null; then
   dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini" || echo "Could not apply Plank settings automatically."
 fi
 fc-cache -f "$HOME_DIR/.local/share/fonts" >/dev/null 2>&1 || true
+if command -v fc-match >/dev/null && ! fc-match -f '%{family}' 'Sofia Pro' 2>/dev/null | grep -q 'Sofia Pro'; then
+  echo "Sofia Pro is not installed. Add your licensed Sofia Pro font files to ~/.local/share/fonts and run fc-cache -f ~/.local/share/fonts to match the reference desktop."
+fi
 printf '%s\n' "$manifest" > "$latest"
 echo
 echo "Install complete. Sign out and select BSPWM in SDDM to start the session."

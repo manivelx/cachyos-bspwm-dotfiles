@@ -51,6 +51,7 @@ The installer stores replaced files and the original Plank settings in `~/.local
 - For gold Papirus folders, after installation run `sudo papirus-folders -C yellow --theme Papirus-Dark`. It changes the installed icons in `/usr/share/icons` and is not run automatically. Restore stock folders with `sudo papirus-folders -C default --theme Papirus-Dark`.
 - The GTK theme is `MR-Black`; Qt uses its matching `MR-Black` scheme. Papirus-Dark and the bundled Bibata cursor are used for icons and cursor.
 - The Micro editor uses the included `MR-Black` scheme. VLC selects its dark palette.
+- Big John is bundled from its author's shareable, free personal and commercial release. Sofia Pro is detected if already installed; the installer does not bundle it because its desktop license prohibits distributing the font file. To reproduce the reference typography, install your licensed Sofia Pro files into `~/.local/share/fonts/` before or after setup, then run `fc-cache -f ~/.local/share/fonts`.
 
 ## What the installer leaves alone
 
@@ -58,6 +59,6 @@ It does not edit GRUB, the kernel, NVIDIA drivers, EDID/display profiles, unrela
 
 ## Portability and redistribution
 
-The repository excludes machine-specific display settings, personal bookmarks, browser/application profiles, clipboard data, histories, logs, and wallpaper files. It exports only the desktop configuration files needed by this setup, not the home folder wholesale. The local Sofia Pro and Big John font files are not bundled. The settings keep those font names for machines with licensed copies; replace them with Poppins in the GTK and Conky configs if you do not have those fonts. License texts are included for Poppins, Outfit, Feather, Material Design Icons, Bibata, and Qylock. The local MR-Black theme and MR glyph fonts came from the existing desktop and still need an explicit redistribution/license decision before publishing. No repository-wide license is asserted here.
+The repository excludes machine-specific display settings, personal bookmarks, browser/application profiles, clipboard data, histories, logs, and wallpaper files. It exports only the desktop configuration files needed by this setup, not the home folder wholesale. Sofia Pro is not bundled because its license does not allow redistribution; keep a separately licensed copy in `~/.local/share/fonts/` for the same typography. Big John is included with attribution and the author's stated free-use terms. License texts are included for Poppins, Outfit, Feather, Material Design Icons, Bibata, and Qylock. The local MR-Black theme and MR glyph fonts came from the existing desktop and still need an explicit redistribution/license decision before publishing. No repository-wide license is asserted here.
 
 Panel geometry is tuned for the source setup's 1920×1080 display and may need adjustment at other resolutions.
