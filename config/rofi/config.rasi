@@ -1,7 +1,7 @@
 configuration{
     modi: "run,drun,window";
     lines: 4;
-    font: "Poppins 11";
+    font: "Sofia Pro 11";
     show-icons: true;
     icon-theme: "Papirus";
     terminal: "alacritty";
@@ -106,7 +106,7 @@ element-text {
     vertical-align: 0.5;
     horizontal-align: 0.5;
     expand: true;
-    font: "Poppins Bold 10";
+    font: "Sofia Pro Bold 10";
   }
 
 mode-switcher {

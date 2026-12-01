@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AB Download Manager
+TryExec=@HOME@/.local/bin/abdm-background
+Exec=@HOME@/.local/bin/abdm-background
+Icon=ab-download-manager
+Terminal=false
+NoDisplay=true

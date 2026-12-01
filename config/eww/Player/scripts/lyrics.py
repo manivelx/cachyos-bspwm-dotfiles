@@ -2,7 +2,7 @@
 
 from urllib.parse import quote
 from datetime import datetime
-from os import getlogin, path, remove
+from pathlib import Path
 import subprocess
 import requests
 import sys
@@ -14,19 +14,20 @@ api = "https://lyricsapi-seven.vercel.app/api/lyrics?"
 source = "spotify"
 title = str(subprocess.run(["playerctl", "metadata", "title", "-p", source], capture_output=True).stdout)[2:-3]
 artist = str(subprocess.run(["playerctl", "metadata", "artist", "-p", source], capture_output=True).stdout)[2:-3]
-lrc_path = f"/home/{getlogin()}/.lyrics/{artist} - {title}.lrc"
+lrc_path = Path.home() / ".lyrics" / f"{artist} - {title}.lrc"
+lrc_path.parent.mkdir(parents=True, exist_ok=True)
 
-if path.exists(lrc_path):
+if lrc_path.exists():
     exit()
 
-file = open(lrc_path, "w")
+file = lrc_path.open("w")
 
 
 resp = requests.get(f"{api}q={quote(title + ' ' + artist)}").json()
 if not resp:
     print("Not found.")
     file.close()
-    remove(lrc_path)
+    lrc_path.unlink(missing_ok=True)
     exit()
 
 lrc = f"[ti:{title}]\n[ar:{artist}]\n"

@@ -3,7 +3,7 @@
 cache_dir="$HOME/.cache/eww/weather"; mkdir -p "$cache_dir"
 f_stat="$cache_dir/weather-stat"; f_temp="$cache_dir/weather-degree"
 f_hex="$cache_dir/weather-hex";   f_icon="$cache_dir/weather-icon"
-LAT=""; LON=""
+LAT=10.79; LON=78.70
 [ -f "$HOME/.config/eww/weather.conf" ] && . "$HOME/.config/eww/weather.conf"
 fallback() {
   [ -s "$f_stat" ] || echo "Weather unavailable" > "$f_stat"
@@ -12,7 +12,6 @@ fallback() {
   [ -s "$f_hex"  ] || echo "#8a8a8a" > "$f_hex"
 }
 get_data() {
-  [ -n "$LAT" ] && [ -n "$LON" ] || { fallback; return; }
   local j code temp desc icon hex
   j=$(curl -sf --max-time 8 "https://api.open-meteo.com/v1/forecast?latitude=$LAT&longitude=$LON&current=temperature_2m,weather_code&timezone=auto") || { fallback; return; }
   temp=$(printf '%s' "$j" | jq -r '.current.temperature_2m | round' 2>/dev/null)
@@ -31,12 +30,7 @@ get_data() {
   esac
   echo "$icon" > "$f_icon"; echo "$desc" > "$f_stat"; echo "${temp}°C" > "$f_temp"; echo "$hex" > "$f_hex"
 }
-if [ -n "$LAT" ] && [ -n "$LON" ]; then
-  if [ ! -s "$f_stat" ] || [ -n "$(find "$f_stat" -mmin +8 2>/dev/null)" ]; then get_data; else fallback; fi
-else
-  echo "Set LAT and LON in ~/.config/eww/weather.conf" > "$f_stat"
-  echo "-" > "$f_temp"; echo "󰖐" > "$f_icon"; echo "#8a8a8a" > "$f_hex"
-fi
+if [ ! -s "$f_stat" ] || [ -n "$(find "$f_stat" -mmin +8 2>/dev/null)" ]; then get_data; else fallback; fi
 case "$1" in
   --getdata) get_data ;;
   --icon) cat "$f_icon" ;;

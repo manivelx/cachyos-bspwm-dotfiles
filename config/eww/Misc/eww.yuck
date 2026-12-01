@@ -14,7 +14,7 @@
       (button :tooltip "Shutdown your PC." :class "shutdown" :onclick "shutdown now" "󰐥")
       (button :tooltip "Reboot your PC." :class "reboot" :onclick "reboot" "󰜉")
       (button :tooltip "Exit BSPWM." :class "exit" :onclick "$HOME/.config/bspwm/scripts/logout" "󰍃")
-      (button :tooltip "Lock" :class "lock" :onclick "$HOME/.scripts/lock" "󰌾"))))
+      (button :tooltip "Lock" :class "lock" :onclick "$HOME/.scripts/lock-orbital" "󰌾"))))
 
 (defwidget volume-indicator[]
   (box :class "volume-window"

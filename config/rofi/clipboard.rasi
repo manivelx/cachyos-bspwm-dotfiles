@@ -1,11 +1,11 @@
-* { bg: #050505; panel: #101010; row: #0c0c0c; fg: #ffffff; dim: #8a8a8a; accent: #ffffff; font: "Poppins 11"; }
+* { bg: #050505; panel: #101010; row: #0c0c0c; fg: #ffffff; dim: #8a8a8a; accent: #ffffff; font: "Sofia Pro 11"; }
 window { location: center; anchor: center; width: 580px; background-color: transparent; border: 0; padding: 0; }
 mainbox { background-color: @bg; border: 1px; border-color: #262626; border-radius: 20px; padding: 12px; spacing: 8px; children: [ inputbar, message, listview ]; }
 inputbar { background-color: @panel; border: 1px; border-color: #1c1c1c; border-radius: 14px; padding: 10px 14px; spacing: 10px; children: [ prompt, entry ]; }
 prompt { background-color: transparent; text-color: @accent; }
 entry { background-color: transparent; text-color: @fg; placeholder: "Search clipboard"; placeholder-color: @dim; }
 message { background-color: transparent; padding: 0 6px 4px 6px; border: 0; }
-textbox { background-color: transparent; text-color: @accent; font: "Poppins Bold 11"; }
+textbox { background-color: transparent; text-color: @accent; font: "Sofia Pro Bold 11"; }
 listview { background-color: transparent; lines: 7; columns: 1; spacing: 6px; scrollbar: false; fixed-height: false; border: 0; }
 element { background-color: @row; text-color: @fg; border-radius: 12px; padding: 8px 10px; spacing: 9px; border: 1px; border-color: #0c0c0c; }
 element normal.normal, element alternate.normal { background-color: @row; text-color: @fg; }

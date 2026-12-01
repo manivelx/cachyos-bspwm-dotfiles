@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+for candidate in \
+  "$HOME/.local/ABDownloadManager/bin/ABDownloadManager" \
+  /usr/bin/ABDownloadManager \
+  /usr/bin/ab-download-manager \
+  /usr/bin/abdownloadmanager \
+  /opt/ab-download-manager/bin/ABDownloadManager; do
+  if [[ -x "$candidate" ]]; then
+    exec "$candidate" --background
+  fi
+done
+
+echo "AB Download Manager was not found; install ab-download-manager-bin or its official Linux package." >&2
+exit 127

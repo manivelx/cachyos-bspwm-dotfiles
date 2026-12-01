@@ -75,7 +75,9 @@ if [[ "$MODE" == rollback ]]; then
       echo "Left unchanged (not the installed entry): $dest"
     fi
   done < "$manifest"
-  if [[ -s "$STATE/dconf-plank.original.ini" ]] && command -v dconf >/dev/null; then dconf load /net/launchpad/plank/ < "$STATE/dconf-plank.original.ini"; fi
+  if [[ -s "$STATE/dconf-plank.original.ini" ]] && command -v dconf >/dev/null; then
+    dconf load /net/launchpad/plank/ < "$STATE/dconf-plank.original.ini" || echo "Could not restore Plank settings automatically."
+  fi
   stamp="$(basename "$manifest" .tsv)"
   accent_backup="$STATE/backups/$stamp/gsettings-accent.original"
   if [[ -r "$accent_backup" ]] && command -v gsettings >/dev/null; then
@@ -97,15 +99,21 @@ packages=(
   bspwm curl dconf dunst feh fish fontconfig git
   gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
   noto-fonts-emoji otf-font-awesome paru papirus-icon-theme picom
-  plank playerctl polkit-gnome rofi sxhkd thunar tumbler
+  plank playerctl polkit-gnome rofi sxhkd thunar thunar-archive-plugin thunar-volman tumbler
   ttf-jetbrains-mono-nerd xcape xdotool xorg-server xorg-xinput
   xorg-xprop xorg-xrandr xorg-xset xorg-xsetroot xsecurelock xclip quickshell sddm
   xfce4-power-manager xfce4-settings wmctrl brightnessctl pamixer
   pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
   bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
   chromium kdeconnect maim btop xdo python-requests python-pytz
+  cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv mullvad-browser-bin
+  power-profiles-daemon ttf-dejavu ttf-liberation ttf-meslo-nerd ttf-nerd-fonts-symbols
+  vlc-plugins-all yt-dlp yt-dlp-ejs
 )
-aur_packages=(eww bspwm-rounded-corners-git papirus-folders visual-studio-code-bin xqp)
+aur_packages=(
+  ab-download-manager-bin bspwm-rounded-corners-git eww glava papirus-folders
+  ttf-google-fonts-typewolf ttf-readex-pro visual-studio-code-bin xqp
+)
 
 if [[ "$MODE" == dry-run ]]; then
   printf 'Dry run. Repository: %s\n' "$ROOT"
@@ -175,11 +183,16 @@ place_rendered() {
 
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
-  case "$rel" in config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf) continue ;; esac
+  case "$rel" in
+    config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf|config/jgmenu/prepend.csv|config/flameshot/flameshot.ini|config/autostart/com.abdownloadmanager.desktop) continue ;;
+  esac
   place_link "$rel" "$HOME_DIR/.config/${rel#config/}"
 done < <(find "$ROOT/config" -type f -print0 | sort -z)
 place_rendered config/qt5ct/qt5ct.conf "$HOME_DIR/.config/qt5ct/qt5ct.conf"
 place_rendered config/qt6ct/qt6ct.conf "$HOME_DIR/.config/qt6ct/qt6ct.conf"
+place_rendered config/jgmenu/prepend.csv "$HOME_DIR/.config/jgmenu/prepend.csv"
+place_rendered config/flameshot/flameshot.ini "$HOME_DIR/.config/flameshot/flameshot.ini"
+place_rendered config/autostart/com.abdownloadmanager.desktop "$HOME_DIR/.config/autostart/com.abdownloadmanager.desktop"
 
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
@@ -213,7 +226,7 @@ for qtconf in "$HOME_DIR/.config/qt5ct/qt5ct.conf" "$HOME_DIR/.config/qt6ct/qt6c
 done
 if command -v dconf >/dev/null; then
   if [[ ! -e "$STATE/dconf-plank.original.ini" ]]; then dconf dump /net/launchpad/plank/ > "$STATE/dconf-plank.original.ini" || true; fi
-  dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini"
+  dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini" || echo "Could not apply Plank settings automatically."
 fi
 fc-cache -f "$HOME_DIR/.local/share/fonts" >/dev/null 2>&1 || true
 printf '%s\n' "$manifest" > "$latest"

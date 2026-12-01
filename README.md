@@ -1,6 +1,6 @@
 # CachyOS BSPWM dotfiles
 
-A curated, reinstallable CachyOS/X11 desktop setup based on BSPWM, SXHKD, Polybar, Eww, Picom, Rofi, Dunst, and Plank. The visual palette is black, white, and gold. It includes the dashboard and system centre, five workspaces, app shortcuts, a transparent Plank theme with zoom, clipboard history, GTK/Qt preferences, Thunar settings, terminal defaults, Fastfetch, and the Orbital lock/login assets.
+A curated CachyOS/X11 desktop setup based on BSPWM, SXHKD, Polybar, Eww, Picom, Rofi, Dunst, and Plank. The visual palette is black, white, and gold. It includes the dashboard and system centre, five workspaces, app shortcuts, a transparent Plank theme with zoom, clipboard history, GTK/Qt/KDE preferences, Thunar settings, terminal defaults, Fastfetch, and the Orbital lock/login assets. It also installs the current desktop apps and utilities used by this configuration, including ChatGPT Desktop, Mullvad Browser, AB Download Manager, MPV, VLC, and Visual Studio Code.
 
 ## Install
 
@@ -10,7 +10,7 @@ From a fresh CachyOS install with a working network connection and an account wi
 curl -fsSL https://raw.githubusercontent.com/manivelx/cachyos-bspwm-dotfiles/main/bootstrap.sh | bash -s -- --apply
 ```
 
-The bootstrap keeps a full local checkout at `~/.local/share/cachyos-bspwm-dotfiles`, so rollback remains available. To review the dry run first, omit `--apply`; then run the saved `install.sh --apply`. The package step installs CachyOS packages with `pacman` and Eww/BSPWM extras with `paru`. It includes the Python modules used by the lyrics widget (`python-requests` and `python-pytz`). Review package prompts before accepting, then select **BSPWM** at the login screen.
+The bootstrap keeps a full local checkout at `~/.local/share/cachyos-bspwm-dotfiles`, so rollback remains available. To review the dry run first, omit `--apply`; then run the saved `install.sh --apply`. The package step installs CachyOS packages with `pacman` and desktop/AUR packages with `paru`. It includes the Python modules used by the lyrics widget (`python-requests` and `python-pytz`). Review package prompts before accepting, then select **BSPWM** at the login screen. It installs the desktop stack and listed desktop apps, not every unrelated package from the source machine.
 
 By default, apply backs up a conflicting managed SDDM drop-in, installs the bundled Orbital theme only if no Orbital theme already exists, and selects it for SDDM. It does not restart SDDM, so the change takes effect at the next login screen. Use `--no-orbital-sddm` to keep SDDM unchanged. Undo with `bash install.sh --rollback`.
 
@@ -46,10 +46,11 @@ The installer stores replaced files and the original Plank settings in `~/.local
 
 ## Personal setup
 
-- Weather is disabled until you set your own coordinates. Copy `~/.config/eww/weather.conf.example` to `~/.config/eww/weather.conf` and fill in `LAT`, `LON`, and `LOCATION`. Open-Meteo needs no API key.
+- The dashboard weather config is prefilled for Tiruchirappalli. Edit `~/.config/eww/weather.conf` to use another city; Open-Meteo needs no API key.
 - Add an optional wallpaper at `~/.wallpapers/wall.png` (or `.jpg`/`.jpeg`). Without one, BSPWM uses a black background.
 - For gold Papirus folders, after installation run `sudo papirus-folders -C yellow --theme Papirus-Dark`. It changes the installed icons in `/usr/share/icons` and is not run automatically. Restore stock folders with `sudo papirus-folders -C default --theme Papirus-Dark`.
 - The GTK theme is `MR-Black`; Qt uses its matching `MR-Black` scheme. Papirus-Dark and the bundled Bibata cursor are used for icons and cursor.
+- The Micro editor uses the included `MR-Black` scheme. VLC selects its dark palette.
 
 ## What the installer leaves alone
 
@@ -57,6 +58,6 @@ It does not edit GRUB, the kernel, NVIDIA drivers, EDID/display profiles, unrela
 
 ## Portability and redistribution
 
-The repository excludes machine-specific display settings, personal bookmarks, browser/application profiles, clipboard data, histories, logs, cache, wallpaper files, and local weather coordinates. The home folder is not copied wholesale. License texts are included for Poppins, Outfit, Feather, Material Design Icons, Bibata, and Qylock. The local MR-Black theme and MR glyph fonts came from the existing desktop and still need an explicit redistribution/license decision before publishing. No repository-wide license is asserted here.
+The repository excludes machine-specific display settings, personal bookmarks, browser/application profiles, clipboard data, histories, logs, and wallpaper files. It exports only the desktop configuration files needed by this setup, not the home folder wholesale. The local Sofia Pro and Big John font files are not bundled. The settings keep those font names for machines with licensed copies; replace them with Poppins in the GTK and Conky configs if you do not have those fonts. License texts are included for Poppins, Outfit, Feather, Material Design Icons, Bibata, and Qylock. The local MR-Black theme and MR glyph fonts came from the existing desktop and still need an explicit redistribution/license decision before publishing. No repository-wide license is asserted here.
 
 Panel geometry is tuned for the source setup's 1920×1080 display and may need adjustment at other resolutions.
