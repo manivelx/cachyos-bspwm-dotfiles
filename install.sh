@@ -107,12 +107,12 @@ packages=(
   bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
   chromium kdeconnect maim btop xdo python-requests python-pytz
   zsh
-  cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv mullvad-browser-bin
+  cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv
   power-profiles-daemon ttf-dejavu ttf-liberation ttf-meslo-nerd ttf-nerd-fonts-symbols
   vlc-plugins-all yt-dlp yt-dlp-ejs
 )
 aur_packages=(
-  ab-download-manager-bin bspwm-rounded-corners-git eww glava papirus-folders
+  ab-download-manager-bin bspwm-rounded-corners-git eww glava mullvad-browser-bin papirus-folders
   ttf-google-fonts-typewolf ttf-readex-pro visual-studio-code-bin xqp
 )
 
