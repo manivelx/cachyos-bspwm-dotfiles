@@ -1,4 +1,14 @@
-# CachyOS BSPWM dotfiles
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:101010,100:351010&height=170&section=header&text=CachyOS%20BSPWM%20Dotfiles&fontSize=40&fontColor=ffffff&fontAlignY=42&desc=LINUX%20DESKTOP%20%C2%B7%20X11%20%C2%B7%20BSPWM&descAlignY=70&descSize=14" alt="CachyOS BSPWM Dotfiles — LINUX DESKTOP · X11 · BSPWM" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/BUILT%20BY-MANIVELX-E53935?style=for-the-badge&labelColor=171717" alt="Built by manivelx" />
+  <a href="https://github.com/manivelx"><img src="https://img.shields.io/badge/GITHUB-%40manivelx-ffffff?style=for-the-badge&logo=github&logoColor=white&labelColor=171717" alt="GitHub profile" /></a>
+  <a href="https://manivelx.github.io"><img src="https://img.shields.io/badge/PORTFOLIO-VISIT-E53935?style=for-the-badge&labelColor=171717" alt="Portfolio" /></a>
+</p>
+
+---
 
 A curated CachyOS/X11 desktop setup based on BSPWM, SXHKD, Polybar, Eww, Picom, Rofi, Dunst, and Plank. The visual palette is black, white, and gold. It includes the dashboard and system centre, five workspaces, app shortcuts, a transparent Plank theme with zoom, clipboard history, GTK/Qt/KDE preferences, Thunar settings, terminal defaults, Fastfetch, and the Orbital lock/login assets. It also installs the current desktop apps and utilities used by this configuration, including ChatGPT Desktop, Mullvad Browser, AB Download Manager, MPV, VLC, and Visual Studio Code.
 
