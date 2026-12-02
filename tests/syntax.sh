@@ -14,11 +14,19 @@ skipped=0
 while IFS= read -r -d '' file; do
   IFS= read -r first_line < "$file" || true
   case "$first_line" in
-    '#!'*'/bin/sh'*)
+    '#!'*'/bin/sh'*|'#!'*'/env sh')
       if command -v dash >/dev/null 2>&1; then
         if dash -n "$file"; then ((checked+=1)); else printf 'FAIL dash -n: %s\n' "$file"; failed=1; fi
       else
-        printf 'SKIP dash unavailable: %s\n' "$file"; ((skipped+=1))
+        # Keep syntax coverage when dash is not installed; this is not a
+        # substitute for the stricter dash compatibility check.
+        if sh -n "$file"; then
+          ((checked+=1))
+          printf 'NOTE: checked with sh -n (dash unavailable): %s\n' "$file"
+        else
+          printf 'FAIL sh -n: %s\n' "$file"
+          failed=1
+        fi
       fi
       ;;
     '#!'*'bash'*)
