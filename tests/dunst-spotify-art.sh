@@ -36,6 +36,20 @@ awk '/^\[spotify\]$/{inside=1;next} /^\[/{inside=0} inside' "$ROOT/config/dunst/
 }
 printf 'PASS: Dunst Spotify artwork rule matches Spotify only.\n'
 
+grep -Fq 'script = canberra-gtk-play -i message-new-instant' "$ROOT/config/dunst/dunstrc" || {
+  printf 'FAIL: normal notification sound hook is missing.\n' >&2
+  exit 1
+}
+grep -Fq 'script = canberra-gtk-play -i dialog-warning' "$ROOT/config/dunst/dunstrc" || {
+  printf 'FAIL: critical notification sound hook is missing.\n' >&2
+  exit 1
+}
+grep -Eq '^[[:space:]]*easyeffects libcanberra gtk3' "$ROOT/scripts/packages.sh" || {
+  printf 'FAIL: libcanberra dependency is missing from the package set.\n' >&2
+  exit 1
+}
+printf 'PASS: Dunst sound hooks and their libcanberra dependency are configured.\n'
+
 "$ROOT/home/.scripts/music-art"
 [[ -s "$HOME/.cache/temp.png" ]] || {
   printf 'FAIL: Spotify artwork was not written to the configured Dunst icon path.\n' >&2
