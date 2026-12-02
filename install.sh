@@ -198,8 +198,9 @@ place_link() {
 place_rendered() {
   local src="$1" dest="$2" rel backup
   mkdir -p -- "$(dirname -- "$dest")"
+  # An identical pre-existing file is user data, not a file created by this run.
+  # Do not add it to the rollback manifest or rollback could delete it.
   if [[ -f "$dest" ]] && cmp -s "$dest" <(sed "s|@HOME@|$HOME_DIR|g" "$ROOT/$src"); then
-    printf '%s\t@rendered:%s\n' "$dest" "$src" >> "$manifest"
     return
   fi
   if [[ -e "$dest" || -L "$dest" ]]; then
