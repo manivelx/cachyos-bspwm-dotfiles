@@ -49,6 +49,12 @@ for i in "${!source_paths[@]}"; do
   cp -- "$ROOT/${source_paths[$i]}" "$tmp/source-$i"
 done
 
+# A matching rendered config that predates this install must survive rollback.
+rendered_dest="$HOME/.config/qt5ct/qt5ct.conf"
+mkdir -p -- "$(dirname -- "$rendered_dest")"
+sed "s|@HOME@|$HOME|g" "$ROOT/config/qt5ct/qt5ct.conf" > "$rendered_dest"
+cp -- "$rendered_dest" "$tmp/preexisting-qt5ct.conf"
+
 # Simulate an existing checkout-managed symlink from an earlier installer version.
 mkdir -p -- "$HOME/.config/eww/Player/status"
 ln -s -- "$ROOT/config/eww/Player/status/eq-status" "$HOME/.config/eww/Player/status/eq-status"
@@ -95,6 +101,10 @@ done
 printf 'PASS: re-install preserves runtime state and leaves tracked defaults unchanged.\n'
 
 bash "$ROOT/install.sh" --rollback >/dev/null
+cmp -s "$rendered_dest" "$tmp/preexisting-qt5ct.conf" || {
+  printf 'FAIL: rollback removed or changed a pre-existing matching rendered config.\n' >&2
+  exit 1
+}
 for i in "${!status_paths[@]}"; do
   [[ -f "$HOME/${status_paths[$i]}" && "$(<"$HOME/${status_paths[$i]}")" == "${expected_values[$i]}" ]] || {
     printf 'FAIL: rollback removed or changed runtime state %s.\n' "${status_paths[$i]}" >&2
