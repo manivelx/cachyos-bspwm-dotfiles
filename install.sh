@@ -22,7 +22,8 @@ Usage:
   bash install.sh --help
 
 Backups are retained under ~/.local/state/cachyos-bspwm-dotfiles/backups.
-The installer does not edit boot, kernel, GPU driver, GRUB, EDID, or SDDM.
+The installer does not edit boot, kernel, GPU driver, GRUB, EDID, or unrelated services.
+By default it selects the bundled Orbital SDDM theme; use --no-orbital-sddm to leave SDDM unchanged.
 USAGE
 }
 
