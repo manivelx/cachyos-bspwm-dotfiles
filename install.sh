@@ -204,10 +204,34 @@ place_rendered() {
   echo "Installed portable settings at $dest"
 }
 
+# Runtime state must be a per-user file, never a symlink into the Git checkout.
+# Existing state is preserved; old managed symlinks are detached with their
+# current contents before applications can write to them.
+place_runtime_state() {
+  local src="$1" dest="$2" expected target tmp
+  expected="$ROOT/$src"
+  mkdir -p -- "$(dirname -- "$dest")"
+
+  if [[ -L "$dest" ]]; then
+    target="$(readlink -f -- "$dest" 2>/dev/null || true)"
+    if [[ "$target" == "$expected" ]]; then
+      tmp="$dest.runtime.$"
+      cp -L -- "$dest" "$tmp"
+      mv -f -- "$tmp" "$dest"
+      echo "Detached runtime state from repository: $dest"
+    else
+      echo "Preserved unrelated runtime-state symlink: $dest"
+    fi
+  elif [[ ! -e "$dest" ]]; then
+    cp -- "$expected" "$dest"
+    echo "Initialized runtime state: $dest"
+  fi
+}
+
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
   case "$rel" in
-    config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf|config/jgmenu/prepend.csv|config/flameshot/flameshot.ini|config/autostart/com.abdownloadmanager.desktop) continue ;;
+    config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf|config/jgmenu/prepend.csv|config/flameshot/flameshot.ini|config/autostart/com.abdownloadmanager.desktop|config/eww/Player/status/eq-status|config/eww/Player/status/ly-status|config/eww/Player/status/vz-status|config/eww/System-Menu/scripts/tips/tips-lock|config/polybar/scripts/tray-status) continue ;;
   esac
   place_link "$rel" "$HOME_DIR/.config/${rel#config/}"
 done < <(find "$ROOT/config" -type f -print0 | sort -z)
@@ -216,6 +240,12 @@ place_rendered config/qt6ct/qt6ct.conf "$HOME_DIR/.config/qt6ct/qt6ct.conf"
 place_rendered config/jgmenu/prepend.csv "$HOME_DIR/.config/jgmenu/prepend.csv"
 place_rendered config/flameshot/flameshot.ini "$HOME_DIR/.config/flameshot/flameshot.ini"
 place_rendered config/autostart/com.abdownloadmanager.desktop "$HOME_DIR/.config/autostart/com.abdownloadmanager.desktop"
+
+place_runtime_state config/eww/Player/status/eq-status "$HOME_DIR/.config/eww/Player/status/eq-status"
+place_runtime_state config/eww/Player/status/ly-status "$HOME_DIR/.config/eww/Player/status/ly-status"
+place_runtime_state config/eww/Player/status/vz-status "$HOME_DIR/.config/eww/Player/status/vz-status"
+place_runtime_state config/eww/System-Menu/scripts/tips/tips-lock "$HOME_DIR/.config/eww/System-Menu/scripts/tips/tips-lock"
+place_runtime_state config/polybar/scripts/tray-status "$HOME_DIR/.config/polybar/scripts/tray-status"
 
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
