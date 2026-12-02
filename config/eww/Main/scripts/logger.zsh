@@ -21,9 +21,7 @@ function yuck_escape() {
   local value="$1"
   value="${value//$'\n'/ }"
   value="${value//$'\r'/ }"
-  value="$(printf '%s' "$value" | LC_ALL=C tr -d '\001-\010\013\014\016-\037\177')"
-  value="${value//\\/\\\\}"
-  value="${value//\"/\\\"}"
+  value="$(printf '%s' "$value" | LC_ALL=C tr -d '\001-\010\013\014\016-\037\177' | sed -e 's/\\/\\\\/g' -e 's/"/\\\"/g')"
   print -rn -- "$value"
 }
 
