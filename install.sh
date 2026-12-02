@@ -178,8 +178,9 @@ printf '%s\n' "$manifest" > "$latest"
 place_link() {
   local src="$1" dest="$2" expected rel backup
   expected="$ROOT/$src"
+  # An identical pre-existing symlink is part of the user's baseline.
+  # This install did not create it, so its rollback must leave it in place.
   if [[ -L "$dest" && "$(readlink -- "$dest")" == "$expected" ]]; then
-    printf '%s\t%s\n' "$dest" "$src" >> "$manifest"
     return
   fi
   mkdir -p -- "$(dirname -- "$dest")"
