@@ -49,7 +49,7 @@ if [[ "$MODE" == rollback ]]; then
   [[ -r "$manifest" ]] || { echo "Install record is missing: $manifest"; exit 1; }
   stamp="$(basename "$manifest" .tsv)"
   while IFS="$(printf '\011')" read -r dest src; do
-    [[ -n "\${dest:-}" && -n "\${src:-}" ]] || continue
+    [[ -n "${dest:-}" && -n "${src:-}" ]] || continue
     expected="$ROOT/$src"
     managed=0
     if [[ "$src" == @rendered:* ]]; then
