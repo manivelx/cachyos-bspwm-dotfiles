@@ -40,6 +40,12 @@ pkill -f lock_shell.qml
 ~/.local/bin/mr-lock-restore
 ```
 
+## Keep awake and dock switch
+
+- `Super+Shift+A` (or `mr-awake toggle`) keeps the screen on and blocks suspend. The icon at the left of the right-hand Polybar group shows the state (white ○ = off, gold ● awake = on); turning it off restores the normal screen timers. Terminal: `mr-awake on|off|toggle|status`.
+- The Plank dock can be switched off to save about 200 MB of RAM: `mr-dock off` (stays off after a reboot), `mr-dock on` to bring it back. The state is the flag file `~/.config/mr-dock/off`, which is not tracked.
+- Dashboard, system centre and floating settings windows close when you click outside them (`mr-clickaway`).
+
 ## Visual reference
 
 ![Desktop](docs/screenshots/desktop.png)
@@ -54,7 +60,8 @@ pkill -f lock_shell.qml
 
 - Black is the base surface.
 - White is used for the top bar, selection and highlights.
-- Gold is reserved for icons, logos and folders.
+- Gold is reserved for icons, logos and folders; never for selection or highlights.
+- Folder icons use a Windows-Explorer-like style in gold and white; file icons are white, gold or black. There is no blue.
 
 The setup includes five workspaces, a dashboard and system centre, application shortcuts, clipboard history, GTK/Qt/KDE preferences, Thunar settings, terminal defaults and Fastfetch.
 

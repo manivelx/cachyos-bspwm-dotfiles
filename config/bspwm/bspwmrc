@@ -76,8 +76,8 @@ once dunst
 # conky desktop widgets (clock card + greeting, recoloured to monochrome)
 "$HOME/.config/conky/Auva/start.sh" &
 # dock (macOS style zoom)
-bash "$HOME/.config/bspwm/scripts/fix-plank" &
-pgrep -x plank >/dev/null || plank &
+[ -e "$HOME/.config/mr-dock/off" ] || bash "$HOME/.config/bspwm/scripts/fix-plank" &
+[ -e "$HOME/.config/mr-dock/off" ] || pgrep -x plank >/dev/null || plank &
 
 # Super tapped alone = app launcher (xcape sends Alt+F1 on a lone Super press; sxhkd maps it to rofi)
 bash "$HOME/.config/bspwm/scripts/super-launcher" &

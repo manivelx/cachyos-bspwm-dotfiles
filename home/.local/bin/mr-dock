@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# mr-dock on|off|toggle|status  -- the Plank dock (off = frees about 200 MB RAM, stays off after reboot)
+F="$HOME/.config/mr-dock/off"
+on()  { rm -f "$F"; pgrep -x plank >/dev/null || { setsid -f bash "$HOME/.config/bspwm/scripts/fix-plank" >/dev/null 2>&1; setsid -f plank >/dev/null 2>&1; }; }
+off() { mkdir -p "$(dirname "$F")"; : > "$F"; pkill -x plank 2>/dev/null; sleep 0.3; pkill -x bamfdaemon 2>/dev/null; }
+case "${1:-status}" in
+  on) on ;; off) off ;;
+  toggle) if [ -e "$F" ]; then on; else off; fi ;;
+  status) if [ -e "$F" ]; then echo off; else echo on; fi ;;
+  *) echo "usage: mr-dock on|off|toggle|status"; exit 2 ;;
+esac

@@ -154,3 +154,7 @@ ctrl + Print
 
 super + ctrl + shift + {Left,Up,Right,Down}
 	bspc node -d {prev,next,next,prev}.local --follow
+
+# keep awake toggle (screen stays on, no suspend); status icon in polybar
+super + shift + a
+	$HOME/.local/bin/mr-awake toggle
