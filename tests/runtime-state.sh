@@ -55,6 +55,11 @@ mkdir -p -- "$(dirname -- "$rendered_dest")"
 sed "s|@HOME@|$HOME|g" "$ROOT/config/qt5ct/qt5ct.conf" > "$rendered_dest"
 cp -- "$rendered_dest" "$tmp/preexisting-qt5ct.conf"
 
+# A matching symlink that predates this install must survive its rollback.
+preexisting_link="$HOME/.config/bspwm/bspwmrc"
+mkdir -p -- "$(dirname -- "$preexisting_link")"
+ln -s -- "$ROOT/config/bspwm/bspwmrc" "$preexisting_link"
+
 # Simulate an existing checkout-managed symlink from an earlier installer version.
 mkdir -p -- "$HOME/.config/eww/Player/status"
 ln -s -- "$ROOT/config/eww/Player/status/eq-status" "$HOME/.config/eww/Player/status/eq-status"
@@ -103,6 +108,10 @@ printf 'PASS: re-install preserves runtime state and leaves tracked defaults unc
 bash "$ROOT/install.sh" --rollback >/dev/null
 cmp -s "$rendered_dest" "$tmp/preexisting-qt5ct.conf" || {
   printf 'FAIL: rollback removed or changed a pre-existing matching rendered config.\n' >&2
+  exit 1
+}
+[[ -L "$preexisting_link" && "$(readlink -- "$preexisting_link")" == "$ROOT/config/bspwm/bspwmrc" ]] || {
+  printf 'FAIL: rollback removed or changed a pre-existing matching symlink.\n' >&2
   exit 1
 }
 for i in "${!status_paths[@]}"; do
