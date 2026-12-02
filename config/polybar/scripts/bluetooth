@@ -1,11 +1,15 @@
-#!/bin/sh
-if [ $(bluetoothctl show | grep "Powered: yes" | wc -c) -eq 0 ]
-then
-  echo ""
+#!/usr/bin/env bash
+# Show the powered icon when Bluetooth is on and a separate icon when connected.
+if ! command -v bluetoothctl >/dev/null 2>&1; then
+  exit 0
+fi
+
+if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+  exit 0
+fi
+
+if bluetoothctl devices Connected 2>/dev/null | grep -q '^Device '; then
+  printf '󰂱\\n'
 else
-  if [ $(echo info | bluetoothctl | grep 'Device' | wc -c) -eq 0 ]
-  then 
-    echo "󰂯"
-  fi
-  echo "󰂱"
+  printf '󰂯\\n'
 fi
