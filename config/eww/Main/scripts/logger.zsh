@@ -19,11 +19,11 @@ touch "$DUNST_LOG" 2>/dev/null
 # Escape untrusted notification data before embedding it in a Yuck string.
 function yuck_escape() {
   local value="$1"
-  value="${value//$'\\n'/ }"
-  value="${value//$'\\r'/ }"
-  value="$(printf '%s' "$value" | LC_ALL=C tr -d '\\001-\\010\\013\\014\\016-\\037\\177')"
-  value="${value//\\\\/\\\\\\\\}"
-  value="${value//\\"/\\\\\"}"
+  value="${value//$'\n'/ }"
+  value="${value//$'\r'/ }"
+  value="$(printf '%s' "$value" | LC_ALL=C tr -d '\001-\010\013\014\016-\037\177')"
+  value="${value//\\/\\\\}"
+  value="${value//\"/\\\"}"
   print -rn -- "$value"
 }
 
@@ -31,7 +31,6 @@ function create_cache() {
   local urgency summary body app_name safe_app icon_path fixed_body fixed_summary
   local escaped_summary escaped_body escaped_app escaped_icon class_name
 
-  # Dunst IDs are interpolated into both an attribute and a shell command.
   [[ "${DUNST_ID:-}" == <-> ]] || return 0
 
   case "${DUNST_URGENCY:-}" in
@@ -43,12 +42,10 @@ function create_cache() {
   summary="${DUNST_SUMMARY:-Summary unavailable.}"
   body="${DUNST_BODY:-Body unavailable.}"
 
-  # Preserve the existing HTML entity decoding, then escape for Yuck.
-  body="$(print -r -- "$body" | sed -e 's/&amp;/\\&/g; s/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&#39;/'"'"'/g')"
+  body="$(print -r -- "$body" | sed -e 's/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&quot;/"/g; s/&#39;/'"'"'/g')"
 
-  # Discord web notifications: use the third body line.
   if [[ "$DUNST_BODY" == *discord* ]]; then
-    fixed_body="$(printf '%s\\n' "$DUNST_BODY" | awk 'NR == 3 { print; exit }')"
+    fixed_body="$(printf '%s\n' "$DUNST_BODY" | awk 'NR == 3 { print; exit }')"
     if [[ ${#fixed_body} -ge 30 ]]; then
       body="${fixed_body[1,30]} ..."
     else
@@ -56,7 +53,6 @@ function create_cache() {
     fi
   fi
 
-  # Spotify notifications are intentionally shortened.
   if [[ "$app_name" == "Spotify" ]]; then
     if [[ ${#DUNST_BODY} -ge 30 ]]; then
       fixed_body="${DUNST_BODY[1,30]}"
@@ -82,7 +78,6 @@ function create_cache() {
     icon_path="$HOME/.cache/temp-$SPOTIFY_TITLE.png"
   fi
 
-  # Restrict the CSS class fragment to a conservative identifier alphabet.
   safe_app="${app_name//[^A-Za-z0-9_-]/_}"
   class_name="notification-card notification-card-$urgency notification-card-$safe_app"
 
@@ -92,18 +87,18 @@ function create_cache() {
   escaped_icon="$(yuck_escape "$icon_path")"
 
   {
-    printf '(notification-card :class "%s" :SL "%s" :L "dunstctl history-pop %s" :body "%s" :summary "%s" :image "%s" :application "%s")\\n' \
+    printf '(notification-card :class "%s" :SL "%s" :L "dunstctl history-pop %s" :body "%s" :summary "%s" :image "%s" :application "%s")\n' \
       "$class_name" "$DUNST_ID" "$DUNST_ID" "$escaped_body" "$escaped_summary" "$escaped_icon" "$escaped_app"
     cat -- "$DUNST_LOG"
   } > "$DUNST_LOG.tmp" && mv -- "$DUNST_LOG.tmp" "$DUNST_LOG"
 }
 
-function compile_caches() { tr '\\n' ' ' < "$DUNST_LOG" }
+function compile_caches() { tr '\n' ' ' < "$DUNST_LOG" }
 
 function make_literal() {
   local caches="$(compile_caches)"
-  [[ "$caches" == "" ]] \\
-    && print '(box :class "notifications-empty-box" :height 450 :orientation "vertical" :space-evenly "false" (image :class "notifications-empty-banner" :valign "end" :vexpand true :path "Main/images/no-notifications.svg" :image-width 190 :image-height 190) (label :vexpand true :valign "start" :wrap true :class "notifications-empty-label" :text "No Notifications :("))' \\
+  [[ "$caches" == "" ]] \
+    && print '(box :class "notifications-empty-box" :height 450 :orientation "vertical" :space-evenly "false" (image :class "notifications-empty-banner" :valign "end" :vexpand true :path "Main/images/no-notifications.svg" :image-width 190 :image-height 190) (label :vexpand true :valign "start" :wrap true :class "notifications-empty-label" :text "No Notifications :("))' \
     || print "(scroll :height 450 :vscroll true (box :orientation 'vertical' :class 'notification-scroll-box' :spacing 20 :space-evenly 'false' $caches))"
 }
 
