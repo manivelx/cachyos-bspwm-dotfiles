@@ -2,7 +2,7 @@
 # Package sets used by install.sh and scripts/check-packages.sh.
 packages=(
   alacritty base-devel bibata-cursor-theme blueman
-  bspwm curl dconf dunst feh fish fontconfig git
+  curl dconf dunst feh fish fontconfig git
   easyeffects gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
   noto-fonts-emoji otf-font-awesome pacman-contrib paru papirus-icon-theme picom psmisc procps-ng
   plank playerctl polkit-gnome rofi sxhkd thunar thunar-archive-plugin thunar-volman tumbler
