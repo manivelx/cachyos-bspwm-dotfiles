@@ -106,6 +106,7 @@ packages=(
   pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
   bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
   chromium kdeconnect maim btop xdo python-requests python-pytz
+  zsh
   cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv mullvad-browser-bin
   power-profiles-daemon ttf-dejavu ttf-liberation ttf-meslo-nerd ttf-nerd-fonts-symbols
   vlc-plugins-all yt-dlp yt-dlp-ejs
