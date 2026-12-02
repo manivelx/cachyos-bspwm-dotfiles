@@ -4,7 +4,7 @@ packages=(
   alacritty base-devel bibata-cursor-theme blueman
   bspwm curl dconf dunst feh fish fontconfig git
   gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
-  noto-fonts-emoji otf-font-awesome paru papirus-icon-theme picom
+  noto-fonts-emoji otf-font-awesome pacman-contrib paru papirus-icon-theme picom
   plank playerctl polkit-gnome rofi sxhkd thunar thunar-archive-plugin thunar-volman tumbler
   ttf-jetbrains-mono-nerd xcape xdotool xorg-server xorg-xinput
   xorg-xprop xorg-xrandr xorg-xset xorg-xsetroot xsecurelock xclip quickshell sddm
