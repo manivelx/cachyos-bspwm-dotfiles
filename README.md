@@ -1,11 +1,14 @@
-<p align="center"><img src="./logo.svg" width="64" alt="CachyOS BSPWM desktop mark" /></p>
+<p align="center">
+  <img src="./logo.svg" width="72" height="72" alt="CachyOS BSPWM tiled desktop" />
+</p>
 <h1 align="center">CachyOS / BSPWM</h1>
 <p align="center"><strong>A reproducible X11 desktop, from install to rollback.</strong></p>
 <p align="center">
-  <img src="https://img.shields.io/badge/CachyOS-D6BD78?style=flat&logo=archlinux&logoColor=white&labelColor=20232a" alt="CachyOS" />
-  <img src="https://img.shields.io/badge/BSPWM-55B8A6?style=flat&labelColor=20232a" alt="BSPWM" />
-  <img src="https://img.shields.io/badge/Polybar-D8C58A?style=flat&labelColor=20232a" alt="Polybar" />
-  <img src="https://img.shields.io/badge/Eww-65B8A5?style=flat&labelColor=20232a" alt="Eww" />
+  <img src="https://img.shields.io/badge/CachyOS-D6BD78?style=flat-square&labelColor=20232a&logo=archlinux&logoColor=white" alt="CachyOS" />
+  <img src="https://img.shields.io/badge/BSPWM-55B8A6?style=flat-square&labelColor=20232a" alt="BSPWM" />
+  <img src="https://img.shields.io/badge/Polybar-D8C58A?style=flat-square&labelColor=20232a" alt="Polybar" />
+  <img src="https://img.shields.io/badge/Eww-65B8A5?style=flat-square&labelColor=20232a" alt="Eww" />
+  <img src="https://img.shields.io/badge/Picom-8C91D6?style=flat-square&labelColor=20232a" alt="Picom" />
 </p>
 
 A reproducible CachyOS desktop configuration centred on BSPWM and SXHKD, with Polybar, Eww, Picom, Rofi, Dunst, Plank and Orbital lock/login assets. It includes an installer, backups and rollback.
