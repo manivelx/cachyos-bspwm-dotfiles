@@ -1,12 +1,14 @@
 <p align="center">
-  <img src="./readme-banner.svg" alt="CachyOS · BSPWM Desktop — X11 TILING WORKFLOW · POLYBAR · EWW · ORBITAL" width="100%" />
+  <img src="./readme-banner.svg" alt="CachyOS · BSPWM Desktop — X11 TILING · EWW DASHBOARD · POLYBAR · ORBITAL LOCK" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/CachyOS-171717?style=for-the-badge&labelColor=D4AF37" alt="CachyOS" />
-  <img src="https://img.shields.io/badge/BSPWM-171717?style=for-the-badge&labelColor=D4AF37" alt="BSPWM" />
-  <img src="https://img.shields.io/badge/Polybar-171717?style=for-the-badge&labelColor=D4AF37" alt="Polybar" />
-  <img src="https://img.shields.io/badge/X11-171717?style=for-the-badge&labelColor=D4AF37" alt="X11" />
+  <img src="https://img.shields.io/badge/BSPWM_%2F_SXHKD-D4AF37?style=for-the-badge&labelColor=171717" alt="BSPWM / SXHKD" />
+  <img src="https://img.shields.io/badge/Polybar_Modules-F4E8C1?style=for-the-badge&labelColor=171717" alt="Polybar Modules" />
+  <img src="https://img.shields.io/badge/Eww_Dashboard-55B8A6?style=for-the-badge&labelColor=171717" alt="Eww Dashboard" />
+  <img src="https://img.shields.io/badge/Picom_Compositor-D4AF37?style=for-the-badge&labelColor=171717" alt="Picom Compositor" />
+  <img src="https://img.shields.io/badge/Orbital_SDDM_%2B_Lock-F4E8C1?style=for-the-badge&labelColor=171717" alt="Orbital SDDM + Lock" />
+  <img src="https://img.shields.io/badge/CachyOS_Installer-55B8A6?style=for-the-badge&labelColor=171717" alt="CachyOS Installer" />
 </p>
 
 <p align="center">
