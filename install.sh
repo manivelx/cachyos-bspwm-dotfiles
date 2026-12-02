@@ -107,6 +107,12 @@ fi
 
 [[ "$(uname -s)" == Linux && -x "$(command -v pacman || true)" ]] || { echo "This installer requires CachyOS/Arch Linux and pacman." >&2; exit 1; }
 if [[ "$WITH_PACKAGES" == 1 ]]; then
+  # This fork replaces stock bspwm; never let paru silently choose which one to remove.
+  if [[ " ${packages[*]} " == *" bspwm "* && " ${aur_packages[*]} " == *" bspwm-rounded-corners-git "* ]]; then
+    echo "Package conflict requires an owner decision: choose stock bspwm or bspwm-rounded-corners-git." >&2
+    exit 1
+  fi
+
   # Do not let one unavailable sync-repository name abort the complete transaction.
   sync_packages=()
   missing_sync_packages=()
@@ -141,12 +147,6 @@ if [[ "$WITH_PACKAGES" == 1 ]]; then
   done
   if (( ${#missing_aur_packages[@]} )); then
     printf 'WARNING: unavailable from configured repositories/AUR (skipped): %s\\n' "${missing_aur_packages[*]}" >&2
-  fi
-
-  # This fork replaces stock bspwm; never let paru silently choose which one to remove.
-  if [[ " ${packages[*]} " == *" bspwm "* && " ${aur_packages[*]} " == *" bspwm-rounded-corners-git "* ]]; then
-    echo "Package conflict requires an owner decision: choose stock bspwm or bspwm-rounded-corners-git." >&2
-    exit 1
   fi
 
   if (( ${#aur_available[@]} )); then
