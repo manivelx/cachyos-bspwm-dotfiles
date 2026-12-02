@@ -453,6 +453,7 @@ summary = "*"
 script = "~/.config/eww/Main/scripts/logger.zsh"
 
 [spotify]
+appname = "Spotify"
 summary = "*"
 script = "~/.scripts/music-art"
 
