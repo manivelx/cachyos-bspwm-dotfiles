@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+tmp_home="$(mktemp -d)"
+tmp_runtime="$(mktemp -d)"
+trap 'rm -rf -- "$tmp_home" "$tmp_runtime"' EXIT
+export HOME="$tmp_home" XDG_RUNTIME_DIR="$tmp_runtime"
+
+failed=0
+checked=0
+skipped=0
+
+while IFS= read -r -d '' file; do
+  IFS= read -r first_line < "$file" || true
+  case "$first_line" in
+    '#!'*'/bin/sh'*)
+      if command -v dash >/dev/null 2>&1; then
+        if dash -n "$file"; then ((checked+=1)); else printf 'FAIL dash -n: %s\n' "$file"; failed=1; fi
+      else
+        printf 'SKIP dash unavailable: %s\n' "$file"; ((skipped+=1))
+      fi
+      ;;
+    '#!'*'bash'*)
+      if bash -n "$file"; then ((checked+=1)); else printf 'FAIL bash -n: %s\n' "$file"; failed=1; fi
+      ;;
+    '#!'*'zsh'*)
+      if command -v zsh >/dev/null 2>&1; then
+        if zsh -n "$file"; then ((checked+=1)); else printf 'FAIL zsh -n: %s\n' "$file"; failed=1; fi
+      else
+        printf 'SKIP zsh unavailable: %s\n' "$file"; ((skipped+=1))
+      fi
+      ;;
+  esac
+done < <(find "$ROOT" -type f -not -path "$ROOT/.git/*" -print0)
+
+if command -v shellcheck >/dev/null 2>&1; then
+  while IFS= read -r -d '' file; do
+    IFS= read -r first_line < "$file" || true
+    case "$first_line" in
+      '#!'*'/bin/sh'*|'#!'*'bash'*)
+        shellcheck -x "$file" || failed=1
+        ;;
+    esac
+  done < <(find "$ROOT" -type f -not -path "$ROOT/.git/*" -print0)
+else
+  printf 'SKIP: shellcheck is not installed.\n'
+fi
+
+printf 'Syntax checks: %d passed, %d skipped.\n' "$checked" "$skipped"
+exit "$failed"
