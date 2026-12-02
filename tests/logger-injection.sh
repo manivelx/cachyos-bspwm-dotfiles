@@ -37,7 +37,9 @@ DUNST_APP_NAME='a"b' DUNST_URGENCY=NORMAL DUNST_ID=2 \
   DUNST_BODY='ordinary body' DUNST_ICON_PATH='x") (button :onclick "bad' \
   zsh "$LOGGER"
 if grep -Fq '") (button :onclick' "$log"; then
-  printf 'FAIL: notification data injected a Yuck button.\n' >&2
+  printf 'FAIL: notification data injected a Yuck button. Generated notification log follows:\n' >&2
+  cat -- "$log" >&2
+  printf '\n' >&2
   exit 1
 fi
 test ! -e "$pwned"
