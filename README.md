@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="./logo.svg" width="100%" alt="CachyOS BSPWM project banner" />
-</p>
 <h1 align="center">CachyOS / BSPWM</h1>
 <p align="center"><strong>A reproducible X11 desktop, from install to rollback.</strong></p>
 <p align="center">
