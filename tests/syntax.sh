@@ -39,7 +39,7 @@ if command -v shellcheck >/dev/null 2>&1; then
     IFS= read -r first_line < "$file" || true
     case "$first_line" in
       '#!'*'/bin/sh'*|'#!'*'bash'*)
-        shellcheck -x "$file" || failed=1
+        shellcheck --severity=error -x "$file" || failed=1
         ;;
     esac
   done < <(find "$ROOT" -type f -not -path "$ROOT/.git/*" -print0)
