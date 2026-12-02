@@ -215,7 +215,7 @@ place_runtime_state() {
   if [[ -L "$dest" ]]; then
     target="$(readlink -f -- "$dest" 2>/dev/null || true)"
     if [[ "$target" == "$expected" ]]; then
-      tmp="$dest.runtime.$"
+      tmp="$(mktemp "${dest}.runtime.XXXXXX")"
       cp -L -- "$dest" "$tmp"
       mv -f -- "$tmp" "$dest"
       echo "Detached runtime state from repository: $dest"
