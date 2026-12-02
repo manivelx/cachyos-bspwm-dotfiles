@@ -94,27 +94,7 @@ if [[ "$MODE" == rollback ]]; then
   exit 0
 fi
 
-packages=(
-  alacritty base-devel bibata-cursor-theme blueman
-  bspwm curl dconf dunst feh fish fontconfig git
-  gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
-  noto-fonts-emoji otf-font-awesome paru papirus-icon-theme picom
-  plank playerctl polkit-gnome rofi sxhkd thunar thunar-archive-plugin thunar-volman tumbler
-  ttf-jetbrains-mono-nerd xcape xdotool xorg-server xorg-xinput
-  xorg-xprop xorg-xrandr xorg-xset xorg-xsetroot xsecurelock xclip quickshell sddm
-  xfce4-power-manager xfce4-settings wmctrl brightnessctl pamixer
-  pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
-  bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
-  chromium kdeconnect maim btop xdo python-requests python-pytz
-  zsh
-  cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv
-  power-profiles-daemon ttf-dejavu ttf-liberation ttf-meslo-nerd ttf-nerd-fonts-symbols
-  vlc-plugins-all yt-dlp yt-dlp-ejs
-)
-aur_packages=(
-  ab-download-manager-bin bspwm-rounded-corners-git eww glava mullvad-browser-bin papirus-folders
-  ttf-google-fonts-typewolf ttf-readex-pro visual-studio-code-bin xqp
-)
+source "$ROOT/scripts/packages.sh"
 
 if [[ "$MODE" == dry-run ]]; then
   printf 'Dry run. Repository: %s\n' "$ROOT"
@@ -127,9 +107,51 @@ fi
 
 [[ "$(uname -s)" == Linux && -x "$(command -v pacman || true)" ]] || { echo "This installer requires CachyOS/Arch Linux and pacman." >&2; exit 1; }
 if [[ "$WITH_PACKAGES" == 1 ]]; then
-  sudo pacman -S --needed "${packages[@]}"
-  if ! command -v paru >/dev/null; then sudo pacman -S --needed paru; fi
-  paru -S --needed "${aur_packages[@]}"
+  # Do not let one unavailable sync-repository name abort the complete transaction.
+  sync_packages=()
+  missing_sync_packages=()
+  for package in "${packages[@]}"; do
+    if pacman -Si -- "$package" >/dev/null 2>&1; then
+      sync_packages+=("$package")
+    else
+      missing_sync_packages+=("$package")
+    fi
+  done
+
+  if (( ${#missing_sync_packages[@]} )); then
+    printf 'WARNING: unavailable from configured pacman repositories (skipped): %s\\n' "${missing_sync_packages[*]}" >&2
+  fi
+  if (( ${#sync_packages[@]} )); then
+    sudo pacman -S --needed "${sync_packages[@]}"
+  fi
+
+  if ! command -v paru >/dev/null; then
+    echo "paru is required to install AUR packages but is not available." >&2
+    exit 1
+  fi
+
+  aur_available=()
+  missing_aur_packages=()
+  for package in "${aur_packages[@]}"; do
+    if paru -Si -- "$package" >/dev/null 2>&1; then
+      aur_available+=("$package")
+    else
+      missing_aur_packages+=("$package")
+    fi
+  done
+  if (( ${#missing_aur_packages[@]} )); then
+    printf 'WARNING: unavailable from configured repositories/AUR (skipped): %s\\n' "${missing_aur_packages[*]}" >&2
+  fi
+
+  # This fork replaces stock bspwm; never let paru silently choose which one to remove.
+  if [[ " ${packages[*]} " == *" bspwm "* && " ${aur_packages[*]} " == *" bspwm-rounded-corners-git "* ]]; then
+    echo "Package conflict requires an owner decision: choose stock bspwm or bspwm-rounded-corners-git." >&2
+    exit 1
+  fi
+
+  if (( ${#aur_available[@]} )); then
+    paru -S --needed "${aur_available[@]}"
+  fi
 fi
 
 mkdir -p "$STATE/backups/$STAMP"
