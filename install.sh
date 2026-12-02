@@ -48,7 +48,7 @@ if [[ "$MODE" == rollback ]]; then
   manifest="$(<"$latest")"
   [[ -r "$manifest" ]] || { echo "Install record is missing: $manifest"; exit 1; }
   stamp="$(basename "$manifest" .tsv)"
-  while IFS="$(printf '\\011')" read -r dest src; do
+  while IFS="$(printf '\011')" read -r dest src; do
     [[ -n "${dest:-}" && -n "${src:-}" ]] || continue
     expected="$ROOT/$src"
     managed=0
@@ -309,6 +309,6 @@ if [[ "$WITH_SDDM_ORBITAL" == 1 ]]; then
   sddm_after=""
   [[ -r "$sddm_latest" ]] && sddm_after="$(<"$sddm_latest")"
   if [[ -n "$sddm_after" && "$sddm_after" != "$sddm_before" ]]; then
-    printf '%s\\n' "$sddm_after" > "$backup_dir/sddm-orbital-backup-path"
+    printf '%s\n' "$sddm_after" > "$backup_dir/sddm-orbital-backup-path"
   fi
 fi
