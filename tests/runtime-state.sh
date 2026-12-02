@@ -49,6 +49,10 @@ for i in "${!source_paths[@]}"; do
   cp -- "$ROOT/${source_paths[$i]}" "$tmp/source-$i"
 done
 
+# Simulate an existing checkout-managed symlink from an earlier installer version.
+mkdir -p -- "$HOME/.config/eww/Player/status"
+ln -s -- "$ROOT/config/eww/Player/status/eq-status" "$HOME/.config/eww/Player/status/eq-status"
+
 bash "$ROOT/install.sh" --apply --no-packages --no-orbital-sddm >/dev/null
 
 for path in "${status_paths[@]}"; do
@@ -58,7 +62,14 @@ for path in "${status_paths[@]}"; do
     exit 1
   }
 done
-printf 'PASS: mutable desktop state is installed as per-user regular files.\n'
+initial_values=("Off" "Off" "Off" "off" "")
+for i in "${!status_paths[@]}"; do
+  [[ "$(<"$HOME/${status_paths[$i]}")" == "${initial_values[$i]}" ]] || {
+    printf 'FAIL: incorrect initial runtime state for %s.\n' "${status_paths[$i]}" >&2
+    exit 1
+  }
+done
+printf 'PASS: mutable desktop state is installed as per-user regular files with correct defaults.\n'
 
 printf 'Off\n' > "$HOME/${status_paths[0]}"
 printf 'On\n' > "$HOME/${status_paths[1]}"
