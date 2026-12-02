@@ -4,6 +4,7 @@
 from pathlib import Path
 from urllib.parse import quote
 import subprocess
+import sys
 
 import requests
 
@@ -39,7 +40,7 @@ try:
     response.raise_for_status()
     payload = response.json()
 except (requests.RequestException, ValueError) as error:
-    print(f"Could not fetch lyrics: {error}", file=__import__("sys").stderr)
+    print(f"Could not fetch lyrics: {error}", file=sys.stderr)
     raise SystemExit(0)
 
 if not isinstance(payload, list) or not payload:
