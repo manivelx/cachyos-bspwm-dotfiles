@@ -36,14 +36,47 @@ DUNST_APP_NAME='a"b' DUNST_URGENCY=NORMAL DUNST_ID=2 \
   DUNST_SUMMARY='x") (button :onclick "touch '"$pwned"'" "click' \
   DUNST_BODY='ordinary body' DUNST_ICON_PATH='x") (button :onclick "bad' \
   zsh "$LOGGER"
-if grep -Fq '") (button :onclick' "$log"; then
-  printf 'FAIL: notification data injected a Yuck button. Generated notification log follows:\n' >&2
+
+# Parse Yuck string boundaries before looking for executable attributes. An
+# escaped quote (\\") is data; only :onclick outside a quoted string is code.
+if ! awk '
+{
+  in_string = 0
+  escaped = 0
+  for (i = 1; i <= length($0); i++) {
+    ch = substr($0, i, 1)
+    if (in_string) {
+      if (escaped) {
+        escaped = 0
+        continue
+      }
+      if (ch == "\\") {
+        escaped = 1
+        continue
+      }
+      if (ch == "\"") in_string = 0
+    } else {
+      if (ch == "\"") {
+        in_string = 1
+        continue
+      }
+      if (substr($0, i, 8) == ":onclick") injected = 1
+    }
+  }
+  if (in_string || escaped) malformed = 1
+}
+END {
+  if (injected || malformed) exit 1
+  exit 0
+}
+' "$log"; then
+  printf 'FAIL: notification data escaped its Yuck string or injected an executable attribute. Generated notification log follows:\n' >&2
   cat -- "$log" >&2
   printf '\n' >&2
   exit 1
 fi
 test ! -e "$pwned"
-printf 'PASS: notification fields cannot inject Yuck buttons.\n'
+printf 'PASS: notification fields remain inside Yuck strings; no executable button attribute was injected.\n'
 
 # Non-numeric IDs are rejected before interpolation into commands or attributes.
 before="$(wc -l < "$log")"
