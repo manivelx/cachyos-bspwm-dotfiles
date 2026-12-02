@@ -13,7 +13,7 @@ cat > "$tmp/bin/playerctl" <<'STUB'
 case "${1:-} ${2:-}" in
   "metadata title") printf 'Test Song\n' ;;
   "metadata artist") printf 'Test Artist\n' ;;
-  "position") printf '%s\n' "${PLAYER_POSITION:-5.0}" ;;
+  "position -p") printf '%s\n' "${PLAYER_POSITION:-5.0}" ;;
   *) exit 1 ;;
 esac
 STUB
