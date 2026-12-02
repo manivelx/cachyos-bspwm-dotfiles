@@ -34,7 +34,7 @@ printf 'PASS: notification body cannot execute injected Python.\n'
 # Summary, app name and icon path must not be able to add a Yuck widget.
 DUNST_APP_NAME='a"b' DUNST_URGENCY=NORMAL DUNST_ID=2 \
   DUNST_SUMMARY='x") (button :onclick "touch '"$pwned"'" "click' \
-  DUNST_BODY='ordinary body' DUNST_ICON_PATH='x") (button :onclick "bad' \
+  DUNST_BODY='body") (button :onclick "body-injected' DUNST_ICON_PATH='x") (button :onclick "bad' \
   zsh "$LOGGER"
 
 # Parse Yuck string boundaries before looking for executable attributes. An
@@ -43,6 +43,8 @@ if ! awk '
 {
   in_string = 0
   escaped = 0
+  opens = 0
+  closes = 0
   for (i = 1; i <= length($0); i++) {
     ch = substr($0, i, 1)
     if (in_string) {
@@ -61,9 +63,17 @@ if ! awk '
         continue
       }
       if (substr($0, i, 8) == ":onclick") injected = 1
+      if (ch == "(") {
+        opens++
+        if (i != 1) injected = 1
+      }
+      if (ch == ")") {
+        closes++
+        if (i != length($0)) injected = 1
+      }
     }
   }
-  if (in_string || escaped) malformed = 1
+  if (in_string || escaped || opens != 1 || closes != 1) malformed = 1
 }
 END {
   if (injected || malformed) exit 1
