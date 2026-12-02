@@ -1,10 +1,15 @@
-# ◐ CachyOS / BSPWM
-### A black, white and gold X11 desktop
+<p><img src="./logo.svg" width="48" alt="CachyOS / BSPWM symbol" /></p>
+<h1>CachyOS / BSPWM</h1>
+<p><strong>A reproducible X11 desktop, from install to rollback.</strong></p>
+<p>
+<img src="https://img.shields.io/badge/CachyOS-D4AF37?style=flat-square&labelColor=171717" alt="CachyOS" />
+<img src="https://img.shields.io/badge/BSPWM-55B8A6?style=flat-square&labelColor=171717" alt="BSPWM" />
+<img src="https://img.shields.io/badge/Polybar-F4E8C1?style=flat-square&labelColor=171717" alt="Polybar" />
+<img src="https://img.shields.io/badge/Eww-55B8A6?style=flat-square&labelColor=171717" alt="Eww" />
+<img src="https://img.shields.io/badge/Picom-D4AF37?style=flat-square&labelColor=171717" alt="Picom" />
+</p>
 
-A reproducible CachyOS desktop configuration built around BSPWM and SXHKD, with Polybar, Eww, Picom, Rofi, Dunst, Plank and the Orbital lock/login assets.
-
-The repository includes a bootstrap installer, individual configuration files, desktop utilities, screenshots and a rollback path.
-
+A reproducible CachyOS desktop configuration centred on BSPWM and SXHKD, with Polybar, Eww, Picom, Rofi, Dunst, Plank and Orbital lock/login assets. It includes an installer, backups and rollback.
 ## Install
 
 From a fresh CachyOS installation with network access and a sudo-enabled user:
