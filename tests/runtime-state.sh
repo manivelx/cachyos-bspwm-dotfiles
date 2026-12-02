@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+tmp="$(mktemp -d)"
+trap 'rm -rf -- "$tmp"' EXIT
+export HOME="$tmp/home"
+mkdir -p -- "$HOME" "$tmp/bin"
+
+cat > "$tmp/bin/pacman" <<'STUB'
+#!/usr/bin/env sh
+exit 0
+STUB
+cat > "$tmp/bin/dconf" <<'STUB'
+#!/usr/bin/env sh
+exit 0
+STUB
+cat > "$tmp/bin/gsettings" <<'STUB'
+#!/usr/bin/env sh
+exit 0
+STUB
+cat > "$tmp/bin/fc-cache" <<'STUB'
+#!/usr/bin/env sh
+exit 0
+STUB
+cat > "$tmp/bin/fc-match" <<'STUB'
+#!/usr/bin/env sh
+printf 'Sofia Pro'
+STUB
+chmod +x "$tmp/bin/"*
+export PATH="$tmp/bin:$PATH"
+
+status_paths=(
+  ".config/eww/Player/status/eq-status"
+  ".config/eww/Player/status/ly-status"
+  ".config/eww/Player/status/vz-status"
+  ".config/eww/System-Menu/scripts/tips/tips-lock"
+  ".config/polybar/scripts/tray-status"
+)
+source_paths=(
+  "config/eww/Player/status/eq-status"
+  "config/eww/Player/status/ly-status"
+  "config/eww/Player/status/vz-status"
+  "config/eww/System-Menu/scripts/tips/tips-lock"
+  "config/polybar/scripts/tray-status"
+)
+
+for i in "${!source_paths[@]}"; do
+  cp -- "$ROOT/${source_paths[$i]}" "$tmp/source-$i"
+done
+
+bash "$ROOT/install.sh" --apply --no-packages --no-orbital-sddm >/dev/null
+
+for path in "${status_paths[@]}"; do
+  dest="$HOME/$path"
+  [[ -f "$dest" && ! -L "$dest" ]] || {
+    printf 'FAIL: runtime state was not installed as a regular per-user file: %s\n' "$dest" >&2
+    exit 1
+  }
+done
+printf 'PASS: mutable desktop state is installed as per-user regular files.\n'
+
+printf 'Off\n' > "$HOME/${status_paths[0]}"
+printf 'On\n' > "$HOME/${status_paths[1]}"
+printf 'On\n' > "$HOME/${status_paths[2]}"
+printf 'custom\n' > "$HOME/${status_paths[3]}"
+printf '\n' > "$HOME/${status_paths[4]}"
+
+sleep 1
+bash "$ROOT/install.sh" --apply --no-packages --no-orbital-sddm >/dev/null
+
+expected_values=("Off" "On" "On" "custom" "")
+for i in "${!status_paths[@]}"; do
+  actual="$(<"$HOME/${status_paths[$i]}")"
+  [[ "$actual" == "${expected_values[$i]}" ]] || {
+    printf 'FAIL: re-install overwrote runtime state %s (got %s).\n' "${status_paths[$i]}" "$actual" >&2
+    exit 1
+  }
+  cmp -s "$ROOT/${source_paths[$i]}" "$tmp/source-$i" || {
+    printf 'FAIL: installer modified tracked runtime-state source %s.\n' "${source_paths[$i]}" >&2
+    exit 1
+  }
+done
+printf 'PASS: re-install preserves runtime state and leaves tracked defaults unchanged.\n'
+
+bash "$ROOT/install.sh" --rollback >/dev/null
+for i in "${!status_paths[@]}"; do
+  [[ -f "$HOME/${status_paths[$i]}" && "$(<"$HOME/${status_paths[$i]}")" == "${expected_values[$i]}" ]] || {
+    printf 'FAIL: rollback removed or changed runtime state %s.\n' "${status_paths[$i]}" >&2
+    exit 1
+  }
+done
+printf 'PASS: rollback leaves per-user runtime state intact.\n'
