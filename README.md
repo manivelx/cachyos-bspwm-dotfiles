@@ -1,13 +1,11 @@
-<h1 align="center">CachyOS BSPWM Dotfiles</h1>
-
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2800&pause=900&color=D4AF37&center=true&vCenter=true&width=900&lines=CACHYOS%20%20%C2%B7%20%20BSPWM%20%20%C2%B7%20%20POLYBAR%20%20%C2%B7%20%20X11" alt="CACHYOS, BSPWM, POLYBAR, X11" />
+  <img src="./readme-banner.svg" alt="CachyOS · BSPWM Desktop — X11 TILING WORKFLOW · POLYBAR · EWW · ORBITAL" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/CACHYOS-171717?style=for-the-badge&labelColor=D4AF37" alt="CACHYOS" />
+  <img src="https://img.shields.io/badge/CachyOS-171717?style=for-the-badge&labelColor=D4AF37" alt="CachyOS" />
   <img src="https://img.shields.io/badge/BSPWM-171717?style=for-the-badge&labelColor=D4AF37" alt="BSPWM" />
-  <img src="https://img.shields.io/badge/POLYBAR-171717?style=for-the-badge&labelColor=D4AF37" alt="POLYBAR" />
+  <img src="https://img.shields.io/badge/Polybar-171717?style=for-the-badge&labelColor=D4AF37" alt="Polybar" />
   <img src="https://img.shields.io/badge/X11-171717?style=for-the-badge&labelColor=D4AF37" alt="X11" />
 </p>
 
