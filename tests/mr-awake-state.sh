@@ -73,7 +73,7 @@ printf 'TO=$(touch "%s/pwned")\nCY=90\nDP=300 600 900\nEN=1\n' "$tmp" > "$STATE"
   printf 'FAIL: keep-awake state was not cleared after turning off.\n' >&2
   exit 1
 }
-grep -Fxq 's 90 90' "$XSET_LOG" && grep -Fxq 'dpms 300 600 900' "$XSET_LOG" || {
+grep -Fxq 's 420 90' "$XSET_LOG" && grep -Fxq 'dpms 300 600 900' "$XSET_LOG" || {
   printf 'FAIL: validated state values were not restored.\n' >&2
   exit 1
 }
