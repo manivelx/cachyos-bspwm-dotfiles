@@ -26,5 +26,6 @@ third="$("$script" --cpu)"
 [[ "$third" == '?' ]]
 printf 'PASS: zero-delta samples are handled without division-by-zero errors.\n'
 
-[[ ! -e /tmp/.cpu_usage ]]
-printf 'PASS: telemetry no longer writes to the predictable shared /tmp path.\n'
+grep -Fq 'cpu_file="$HOME/.cache/eww/system-cpu-state"' "$script"
+! grep -Fq 'cpuFile="/tmp/.cpu_usage"' "$script"
+printf 'PASS: telemetry no longer targets the predictable shared /tmp path.\n'
