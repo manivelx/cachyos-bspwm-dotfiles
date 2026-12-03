@@ -1,7 +1,21 @@
 #!/bin/bash
 # Super+L -> real Orbital lock (Quickshell) on X11, hardened. Falls back to xsecurelock if Orbital cannot run.
 DIR="$HOME/.local/share/quickshell-lockscreen"
-RT="${XDG_RUNTIME_DIR:-/tmp}/mr-lock"; mkdir -p "$RT"; chmod 700 "$RT"
+umask 077
+RT="${XDG_RUNTIME_DIR:-$HOME/.cache}/mr-lock"
+LEGACY_RT="/tmp/mr-lock"
+# Reuse an old fallback directory only when it is demonstrably private and
+# owned by this user. Never trust a predictable, attacker-precreated /tmp path.
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "$LEGACY_RT" && ! -L "$LEGACY_RT" && -O "$LEGACY_RT" && "$(stat -c '%a' "$LEGACY_RT" 2>/dev/null)" == 700 ]]; then
+  RT="$LEGACY_RT"
+fi
+[[ ! -L "$RT" ]] || { echo "Refusing symlinked lock runtime directory: $RT" >&2; exit 1; }
+mkdir -p -- "$RT" || exit 1
+chmod 700 -- "$RT" || exit 1
+[[ -d "$RT" && ! -L "$RT" && -O "$RT" && "$(stat -c '%a' "$RT" 2>/dev/null)" == 700 ]] || {
+  echo "Lock runtime directory is not private and user-owned: $RT" >&2
+  exit 1
+}
 LOGD="$HOME/.cache/mr-lock"; mkdir -p "$LOGD"; LOG="$LOGD/orbital.log"
 STATE="$RT/state"
 
