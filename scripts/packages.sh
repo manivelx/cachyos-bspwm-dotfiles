@@ -18,6 +18,6 @@ packages=(
   vlc-plugins-all yt-dlp yt-dlp-ejs
 )
 aur_packages=(
-  ab-download-manager-bin bspwm-rounded-corners-git eww glava mullvad-browser-bin papirus-folders
+  ab-download-manager-bin bsp-layout bspwm-rounded-corners-git eww glava mullvad-browser-bin papirus-folders
   ttf-google-fonts-typewolf ttf-readex-pro visual-studio-code-bin xqp
 )
