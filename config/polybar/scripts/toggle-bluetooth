@@ -1,7 +1,35 @@
 #!/bin/sh
-if [ $(bluetoothctl show | grep "Powered: yes" | wc -c) -eq 0 ]
-then
-  bluetoothctl power on
-else
-  bluetoothctl power off
+set -eu
+
+if ! command -v bluetoothctl >/dev/null 2>&1; then
+  printf '%s\n' 'toggle-bluetooth: bluetoothctl is not installed.' >&2
+  exit 127
 fi
+
+status="$(bluetoothctl show 2>/dev/null)" || {
+  printf '%s\n' 'toggle-bluetooth: could not read Bluetooth power state.' >&2
+  exit 1
+}
+
+powered="$(printf '%s\n' "$status" | awk '
+  $1 == "Powered:" {
+    if (seen++) exit 2
+    value = $2
+  }
+  END {
+    if (seen != 1) exit 1
+    print value
+  }
+')" || {
+  printf '%s\n' 'toggle-bluetooth: Bluetooth power state is missing or ambiguous.' >&2
+  exit 1
+}
+
+case "$powered" in
+  yes) bluetoothctl power off ;;
+  no)  bluetoothctl power on ;;
+  *)
+    printf 'toggle-bluetooth: unexpected power state: %s\n' "$powered" >&2
+    exit 1
+    ;;
+esac
