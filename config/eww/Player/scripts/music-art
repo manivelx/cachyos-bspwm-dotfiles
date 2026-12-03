@@ -1,12 +1,39 @@
-#!/bin/bash
-d="$HOME/.cache/eww/cover"; mkdir -p "$d"
+#!/usr/bin/env bash
+set -u
+
+cache_dir="$HOME/.cache/eww/cover"
 fallback="Main/images/default-music.svg"
-url=$(playerctl -p "$("$HOME/.config/eww/media-ctl" pick)" metadata mpris:artUrl 2>/dev/null | sed -e 's/open.spotify.com/i.scdn.co/g')
-[ -z "$url" ] && { echo "$fallback"; exit 0; }
+mkdir -p -- "$cache_dir"
+
+player="$("$HOME/.config/eww/media-ctl" pick 2>/dev/null || true)"
+[[ -n "$player" ]] || { printf '%s\n' "$fallback"; exit 0; }
+url="$(playerctl -p "$player" metadata mpris:artUrl 2>/dev/null || true)"
+url="${url//open.spotify.com/i.scdn.co}"
+[[ -n "$url" ]] || { printf '%s\n' "$fallback"; exit 0; }
+
 case "$url" in
-  file://*) f="${url#file://}"; [ -f "$f" ] && echo "$f" || echo "$fallback"; exit 0 ;;
+  file://*)
+    source_file="${url#file://}"
+    if [[ -f "$source_file" ]]; then printf '%s\n' "$source_file"; else printf '%s\n' "$fallback"; fi
+    exit 0
+    ;;
+  https://*|http://*) ;;
+  *)
+    printf '%s\n' "$fallback"
+    exit 0
+    ;;
 esac
-f="$d/$(printf %s "$url" | md5sum | cut -d' ' -f1).img"
-[ -s "$f" ] || { curl -sf --max-time 6 "$url" -o "$f.tmp" && mv "$f.tmp" "$f"; }
-find "$d" -type f -mmin +180 -delete 2>/dev/null
-[ -s "$f" ] && echo "$f" || echo "$fallback"
+
+hash="$(printf '%s' "$url" | md5sum | awk '{print $1}')"
+file="$cache_dir/$hash.img"
+if [[ ! -s "$file" ]]; then
+  tmp="$(mktemp "$cache_dir/.cover.XXXXXX")" || { printf '%s\n' "$fallback"; exit 0; }
+  trap 'rm -f -- "$tmp"' EXIT HUP INT TERM
+  if curl -fsSL --max-time 6 --proto '=http,https' "$url" -o "$tmp" && [[ -s "$tmp" ]]; then
+    mv -f -- "$tmp" "$file"
+    trap - EXIT HUP INT TERM
+  fi
+fi
+
+find "$cache_dir" -type f -mmin +180 -delete 2>/dev/null || true
+if [[ -s "$file" ]]; then printf '%s\n' "$file"; else printf '%s\n' "$fallback"; fi
