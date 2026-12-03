@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Cycle layouts and update the Polybar indicator only after bsp-layout succeeds.
-state_file="${XDG_CONFIG_HOME:-$HOME/.config}/bspwm/scripts/current-layout"
+state_file="$HOME/.config/bspwm/scripts/current-layout"
 [[ -f "$state_file" && ! -L "$state_file" ]] || {
   printf 'switch-layouts: missing or unsafe layout state file: %s\n' "$state_file" >&2
   exit 1
