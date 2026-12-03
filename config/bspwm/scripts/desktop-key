@@ -1,12 +1,22 @@
 #!/bin/bash
+set -Eeuo pipefail
+
 # desktop-key focus|move N; add a numbered workspace only when absent.
-action="$1"; n="$2"
+action="${1:-}"
+n="${2:-}"
+
+case "$action" in
+  focus|move) ;;
+  *) printf 'desktop-key: expected focus or move, got %s\n' "${action:-<empty>}" >&2; exit 2 ;;
+esac
 [[ "$n" =~ ^[1-9]$ ]] || exit 2
-if ! bspc query -D --names -m focused 2>/dev/null | grep -Fxq -- "$n"; then
+
+desktops="$(bspc query -D --names -m focused 2>/dev/null)" || exit 1
+if ! grep -Fxq -- "$n" <<< "$desktops"; then
   bspc monitor -a "$n" >/dev/null 2>&1 || exit 1
 fi
+
 case "$action" in
   focus) bspc desktop -f "$n" ;;
   move)  bspc node -d "$n" --follow ;;
-  *) exit 2 ;;
 esac
