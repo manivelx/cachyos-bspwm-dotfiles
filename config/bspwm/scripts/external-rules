@@ -27,7 +27,7 @@ main() {
                     awk -F'"' '/WM_CLASS/ && NF >= 4 { print $2; print $4; exit }'
             )
             if (("${#wm_class[@]}" >= 1)); then
-                class="${wm_class[#wm_class[@]}-1]}"
+                class="${wm_class[${#wm_class[@]}-1]}"
                 if (("${#wm_class[@]}" == 2)); then
                     instance="${wm_class[0]}"
                 fi
