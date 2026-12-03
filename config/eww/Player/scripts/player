@@ -32,21 +32,21 @@ fi
 if [[ "${1:-}" == "--current-volume" ]]; then
    VOLUME="$(playerctl volume 2>/dev/null)" || exit 0
    if [[ "$VOLUME" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-      awk -v volume="$VOLUME" 'BEGIN { printf "%.0f\\n", volume * 100 }'
+      awk -v volume="$VOLUME" 'BEGIN { printf "%.0f\n", volume * 100 }'
    fi
 fi
 
 if [[ "${1:-}" == "--volume" ]]; then
    CURRENT_VOLUME="${2:-}"
    if [[ ! "$CURRENT_VOLUME" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-      printf 'Invalid volume value; expected a number from 0 to 100.\\n' >&2
+      printf 'Invalid volume value; expected a number from 0 to 100.\n' >&2
       exit 2
    fi
    NOW_VOLUME="$(awk -v volume="$CURRENT_VOLUME" 'BEGIN {
       if (volume < 0 || volume > 100) exit 1
-      printf "%.6f\\n", volume / 100
+      printf "%.6f\n", volume / 100
    }')" || {
-      printf 'Invalid volume value; expected a number from 0 to 100.\\n' >&2
+      printf 'Invalid volume value; expected a number from 0 to 100.\n' >&2
       exit 2
    }
    playerctl volume "$NOW_VOLUME"
