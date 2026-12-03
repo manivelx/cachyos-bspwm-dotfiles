@@ -1,37 +1,48 @@
 #!/usr/bin/env bash
+set -u
 
-STATUS=$(dunstctl is-paused)
+STATUS=$(dunstctl is-paused 2>/dev/null) || {
+  echo "Dunst is unavailable; cannot read Do Not Disturb state." >&2
+  exit 1
+}
+case "$STATUS" in
+  true|false) ;;
+  *)
+    echo "Unexpected Dunst pause state: $STATUS" >&2
+    exit 1
+    ;;
+esac
 
 toggle() {
-    if [ $STATUS == "false" ]; then
-        dunstctl set-paused true
-    else
-        dunstctl set-paused false
-        notify-send --urgency=normal "Do Not Disturb" "Do not Disturb has been turned off!"
-    fi
+  if [[ "$STATUS" == false ]]; then
+    dunstctl set-paused true
+  else
+    dunstctl set-paused false
+    notify-send --urgency=normal "Do Not Disturb" "Do not Disturb has been turned off!"
+  fi
 }
 
 icon() {
-    if [ $STATUS == "false" ]; then
-        echo "󱑙"
-    else
-        echo "󰍶"
-    fi
+  if [[ "$STATUS" == false ]]; then
+    echo "󱑙"
+  else
+    echo "󰍶"
+  fi
 }
 
 status() {
-    if [ $STATUS == "false" ]; then
-        echo "Off"
-    else
-        echo "On"
-    fi
+  if [[ "$STATUS" == false ]]; then
+    echo "Off"
+  else
+    echo "On"
+  fi
 }
 
-if [[ $1 == "--toggle" ]]; then
-    toggle
+case "${1:-}" in
+  --toggle)
+    toggle || exit 1
     eww poll dnd-status dnd-icon >/dev/null 2>&1
-elif [[ $1 == "--icon" ]]; then
-    icon
-elif [[ $1 == "--status" ]]; then
-    status
-fi
+    ;;
+  --icon) icon ;;
+  --status) status ;;
+esac
