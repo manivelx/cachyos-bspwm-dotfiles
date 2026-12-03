@@ -1,8 +1,17 @@
 #!/bin/bash
 # Undo what lock-orbital switched off. Safe to run any time (also if a lock died half way).
 exec 9>&-                                  # never hand the lock file to restarted programs
-RT="${XDG_RUNTIME_DIR:-/tmp}/mr-lock"; STATE="$RT/state"
-[ -f "$STATE" ] || exit 0
+umask 077
+RT="${XDG_RUNTIME_DIR:-$HOME/.cache}/mr-lock"
+LEGACY_RT="/tmp/mr-lock"
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "$LEGACY_RT" && ! -L "$LEGACY_RT" && -O "$LEGACY_RT" && "$(stat -c '%a' "$LEGACY_RT" 2>/dev/null)" == 700 ]]; then
+  RT="$LEGACY_RT"
+fi
+# Do not consume state from a symlink, another user's directory, or a
+# group/world-accessible directory.
+[[ -d "$RT" && ! -L "$RT" && -O "$RT" && "$(stat -c '%a' "$RT" 2>/dev/null)" == 700 ]] || exit 0
+STATE="$RT/state"
+[ -f "$STATE" ] && [ ! -L "$STATE" ] || exit 0
 while read -r k v; do
   case "$k" in
     win)  xdotool windowmap "$v" >/dev/null 2>&1 ;;
