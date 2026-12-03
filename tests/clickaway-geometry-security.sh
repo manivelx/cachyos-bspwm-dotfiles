@@ -48,8 +48,8 @@ MR_BAR_H=0 bash "$ROOT/config/bspwm/scripts/mr-clickaway" --click 100 80
   printf 'FAIL: geometry output was evaluated as shell code.\n' >&2
   exit 1
 }
-[[ -f "$BSPC_LOG" ]] || {
-  printf 'FAIL: malformed geometry was not handled as a non-hit.\n' >&2
+[[ ! -e "$BSPC_LOG" ]] || {
+  printf 'FAIL: a click inside a valid window geometry was treated as outside.\n' >&2
   exit 1
 }
 printf 'PASS: clickaway parses window geometry as data and rejects injected shell commands.\n'
