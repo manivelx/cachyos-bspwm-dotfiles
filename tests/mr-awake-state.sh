@@ -36,6 +36,10 @@ cat > "$tmp/bin/notify-send" <<'STUB'
 #!/bin/sh
 exit 0
 STUB
+cat > "$tmp/bin/xfconf-query" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
 chmod +x "$tmp/bin/"*
 
 export HOME="$tmp/home"
