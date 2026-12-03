@@ -33,7 +33,7 @@ fi
 printf 'PASS: failed layout change leaves the indicator unchanged.\n'
 
 printf '[unknown]\n' > "$state"
-if "$script" >/dev/null 2>&1; then
+if PATH="$tmp/empty" "$script" >/dev/null 2>&1; then
   printf 'FAIL: invalid layout marker was accepted.\n' >&2
   exit 1
 fi
