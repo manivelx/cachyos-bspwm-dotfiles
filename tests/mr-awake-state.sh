@@ -63,7 +63,7 @@ DIR="$(dirname "$STATE")"
 printf 'PASS: keep-awake state is stored with private directory and file permissions.\n'
 
 # A modified state file must be treated as data, never executed as shell.
-printf 'TO=$(touch "%s/pwned")\nCY=90\nDP=300 600 900\nEN=1\n' "$tmp" > "$STATE"
+printf 'TO=420\nCY=90\nDP=300 600 900\nEN=1\nEXEC=$(touch "%s/pwned")\n' "$tmp" > "$STATE"
 "$SCRIPT" off
 [[ ! -e "$tmp/pwned" ]] || {
   printf 'FAIL: keep-awake state content was executed.\n' >&2
