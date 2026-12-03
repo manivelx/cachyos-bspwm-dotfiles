@@ -1,66 +1,62 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-## Files and Data
-PREV_TOTAL=0
-PREV_IDLE=0
-cpuFile="/tmp/.cpu_usage"
+## Files and data
+cpu_file="$HOME/.cache/eww/system-cpu-state"
+proc_stat_file="${MR_EWW_PROC_STAT:-/proc/stat}"
 
-## Get CPU usage
+## Get CPU usage from successive /proc/stat samples.
 get_cpu() {
-	if [[ -f "${cpuFile}" ]]; then
-		fileCont=$(cat "${cpuFile}")
-		PREV_TOTAL=$(echo "${fileCont}" | head -n 1)
-		PREV_IDLE=$(echo "${fileCont}" | tail -n 1)
-	fi
+    local cpu_line user nice system idle iowait irq softirq steal
+    local total idle_total prev_total prev_idle diff_total diff_idle usage tmp
 
-	CPU=(`cat /proc/stat | grep '^cpu '`) # Get the total CPU statistics.
-	unset CPU[0]                          # Discard the "cpu" prefix.
-	IDLE=${CPU[4]}                        # Get the idle CPU time.
+    cpu_line="$(awk '$1 == "cpu" { print; exit }' "$proc_stat_file" 2>/dev/null)" || cpu_line=""
+    read -r _ user nice system idle iowait irq softirq steal _ <<< "$cpu_line"
+    for value in "$user" "$nice" "$system" "$idle" "$iowait" "$irq" "$softirq" "$steal"; do
+        [[ "$value" =~ ^[0-9]+$ ]] || { printf '%s\n' '?'; return 0; }
+    done
 
-	# Calculate the total CPU time.
-	TOTAL=0
+    # Linux guest counters are already included in user/nice; do not add them again.
+    total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle_total=$((idle + iowait))
 
-	for VALUE in "${CPU[@]:0:4}"; do
-		let "TOTAL=$TOTAL+$VALUE"
-	done
+    if [[ -r "$cpu_file" ]] && read -r prev_total prev_idle < "$cpu_file" &&
+       [[ "$prev_total" =~ ^[0-9]+$ && "$prev_idle" =~ ^[0-9]+$ ]]; then
+        diff_total=$((total - prev_total))
+        diff_idle=$((idle_total - prev_idle))
+        if (( diff_total > 0 && diff_idle >= 0 && diff_idle <= diff_total )); then
+            usage=$(( (1000 * (diff_total - diff_idle) / diff_total + 5) / 10 ))
+            printf '%s\n' "$usage"
+        else
+            printf '%s\n' '?'
+        fi
+    else
+        printf '%s\n' '?'
+    fi
 
-	if [[ "${PREV_TOTAL}" != "" ]] && [[ "${PREV_IDLE}" != "" ]]; then
-		# Calculate the CPU usage since we last checked.
-		let "DIFF_IDLE=$IDLE-$PREV_IDLE"
-		let "DIFF_TOTAL=$TOTAL-$PREV_TOTAL"
-		let "DIFF_USAGE=(1000*($DIFF_TOTAL-$DIFF_IDLE)/$DIFF_TOTAL+5)/10"
-		echo "${DIFF_USAGE}"
-	else
-		echo "?"
-	fi
-
-	# Remember the total and idle CPU times for the next check.
-	echo "${TOTAL}" > "${cpuFile}"
-	echo "${IDLE}" >> "${cpuFile}"
+    mkdir -p -- "$(dirname -- "$cpu_file")"
+    tmp="$(mktemp "${cpu_file}.XXXXXX")" || return 1
+    printf '%s %s\n' "$total" "$idle_total" > "$tmp"
+    mv -f -- "$tmp" "$cpu_file"
 }
 
-## Get Used memory
+## Get used memory
 get_mem() {
-	printf "%.0f\n" "$(free -m | grep Mem | awk '{print ($3/$2)*100}')"
+    free -m | awk '/^Mem:/ && $2 > 0 { printf "%.0f\n", ($3 / $2) * 100; found=1 } END { if (!found) print "?" }'
 }
 
-## Get Volume
+## Get volume
 get_vol() {
-    pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -1 | tr -d '%'
+    pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -1 | tr -d '%'
 }
 
-## Get Brightness 
+## Get brightness
 get_brightness() {
-	cat $HOME/.cache/eww/brightness 2>/dev/null || echo 100
+    cat "$HOME/.cache/eww/brightness" 2>/dev/null || echo 100
 }
 
-## Execute accordingly
-if [[ "$1" == "--cpu" ]]; then
-	get_cpu
-elif [[ "$1" == "--mem" ]]; then
-	get_mem
-elif [[ "$1" == "--vol" ]]; then
-	get_vol
-elif [[ "$1" == "--bri" ]]; then
-	get_brightness
-fi
+case "${1:-}" in
+    --cpu) get_cpu ;;
+    --mem) get_mem ;;
+    --vol) get_vol ;;
+    --bri) get_brightness ;;
+esac
