@@ -18,10 +18,10 @@ inside() {   # inside <px> <py> <window-id>
   local px=$1 py=$2 id=$3 geometry X Y WIDTH HEIGHT
   [[ "$px" =~ ^[0-9]+$ && "$py" =~ ^[0-9]+$ && "$id" =~ ^[0-9]+$ ]] || return 1
   geometry=$(xdotool getwindowgeometry --shell "$id" 2>/dev/null) || return 1
-  X=$(printf '%s\\n' "$geometry" | awk -F= '$1=="X" {print $2; exit}')
-  Y=$(printf '%s\\n' "$geometry" | awk -F= '$1=="Y" {print $2; exit}')
-  WIDTH=$(printf '%s\\n' "$geometry" | awk -F= '$1=="WIDTH" {print $2; exit}')
-  HEIGHT=$(printf '%s\\n' "$geometry" | awk -F= '$1=="HEIGHT" {print $2; exit}')
+  X=$(printf '%s\n' "$geometry" | awk -F= '$1=="X" {print $2; exit}')
+  Y=$(printf '%s\n' "$geometry" | awk -F= '$1=="Y" {print $2; exit}')
+  WIDTH=$(printf '%s\n' "$geometry" | awk -F= '$1=="WIDTH" {print $2; exit}')
+  HEIGHT=$(printf '%s\n' "$geometry" | awk -F= '$1=="HEIGHT" {print $2; exit}')
   [[ "$X" =~ ^-?[0-9]+$ && "$Y" =~ ^-?[0-9]+$ && "$WIDTH" =~ ^[0-9]+$ && "$HEIGHT" =~ ^[0-9]+$ ]] || return 1
   [ "$px" -ge $((X-MARGIN)) ] && [ "$px" -le $((X+WIDTH+MARGIN)) ] && \
   [ "$py" -ge $((Y-MARGIN)) ] && [ "$py" -le $((Y+HEIGHT+MARGIN)) ]
