@@ -16,6 +16,7 @@ STUB
 cat > "$tmp/bin/curl" <<'STUB'
 #!/bin/sh
 printf '%s\n' "$*" >> "$CURL_LOG"
+[ "${MOCK_FAIL:-0}" != 1 ] || exit 22
 out=""
 while [ "$#" -gt 0 ]; do
   if [ "$1" = -o ]; then out="$2"; shift 2; else shift; fi
