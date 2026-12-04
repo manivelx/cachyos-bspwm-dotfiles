@@ -13,7 +13,7 @@ export QT_QPA_PLATFORMTHEME=qt6ct
 if [ "${1:-0}" -eq 0 ]; then
     _mr_runtime="${XDG_RUNTIME_DIR:-/tmp}"
     _mr_session="${XDG_SESSION_ID:-${DISPLAY:-x11}}"
-    _mr_session="${_mr_session//[^[:alnum:]_.-]/_}"
+    _mr_session="$(printf '%s\n' "$_mr_session" | sed 's/[^[:alnum:]_.-]/_/g')"
     _mr_lock="$_mr_runtime/mr-bspwm-initial-${_mr_session}.lock"
     _mr_done="$_mr_runtime/mr-bspwm-initial-${_mr_session}.done"
     if [ ! -e "$_mr_done" ]; then

@@ -1,36 +1,78 @@
 #!/usr/bin/env bash
-# mr-awake on|off|toggle|status|polybar  -- keep the screen on and stop suspend/idle
-RT="${XDG_RUNTIME_DIR:-/tmp}/mr-awake-$USER"; SAVE="$RT/state"
+# mr-awake on|off|toggle|status|polybar -- keep the screen on and stop suspend/idle
+umask 077
+RT="${XDG_RUNTIME_DIR:-$HOME/.cache}/mr-awake-${USER:-$(id -un)}"
+SAVE="$RT/state"
+LEGACY_DIR="/tmp/mr-awake-${USER:-$(id -un)}"
+LEGACY_SAVE="$LEGACY_DIR/state"
 TAG='systemd-inhibit --what=idle:sleep --who=mr-awake'
-is_on() { [ -f "$SAVE" ]; }
+
+# Migrate only state owned by this user from a real, non-symlinked legacy
+# directory and regular file. State is parsed as data; it is never sourced.
+if [[ -z "${XDG_RUNTIME_DIR:-}" && ! -e "$SAVE" &&
+      -d "$LEGACY_DIR" && ! -L "$LEGACY_DIR" && -O "$LEGACY_DIR" &&
+      -f "$LEGACY_SAVE" && ! -L "$LEGACY_SAVE" && -O "$LEGACY_SAVE" ]]; then
+  SAVE="$LEGACY_SAVE"
+fi
+
+is_on() { [[ -f "$SAVE" && ! -L "$SAVE" ]]; }
 note() { command -v notify-send >/dev/null 2>&1 && notify-send -a mr-awake -t 2500 "$1" "$2" 2>/dev/null; }
+ensure_runtime_dir() {
+  [[ ! -L "$RT" ]] || { echo "Refusing symlinked runtime directory: $RT" >&2; return 1; }
+  mkdir -p -- "$RT" || return 1
+  chmod 700 -- "$RT" || return 1
+  [[ -d "$RT" && ! -L "$RT" && -O "$RT" ]] || {
+    echo "Runtime directory is not owned by this user: $RT" >&2
+    return 1
+  }
+}
+load_state() {
+  local key value
+  TO=600; CY=600; DP="600 0 900"; EN=0
+  while IFS='=' read -r key value; do
+    case "$key" in
+      TO) [[ "$value" =~ ^[0-9]+$ ]] && TO="$value" ;;
+      CY) [[ "$value" =~ ^[0-9]+$ ]] && CY="$value" ;;
+      DP) [[ "$value" =~ ^[0-9]+[[:space:]][0-9]+[[:space:]][0-9]+$ ]] && DP="$value" ;;
+      EN) [[ "$value" == 0 || "$value" == 1 ]] && EN="$value" ;;
+    esac
+  done < "$SAVE"
+}
 on() {
   is_on && return 0
-  mkdir -p "$RT"
+  ensure_runtime_dir || return 1
+  local q TO CY DP EN tmp
   q=$(xset q 2>/dev/null)
-  TO=$(printf '%s\n' "$q" | awk '/timeout:/{print $2; exit}'); CY=$(printf '%s\n' "$q" | awk '/timeout:/{print $4; exit}')
+  TO=$(printf '%s\n' "$q" | awk '/timeout:/{print $2; exit}')
+  CY=$(printf '%s\n' "$q" | awk '/timeout:/{print $4; exit}')
   DP=$(printf '%s\n' "$q" | awk '/Standby:/{print $2" "$4" "$6; exit}')
   EN=0; printf '%s\n' "$q" | grep -q 'DPMS is Enabled' && EN=1
-  printf 'TO=%s\nCY=%s\nDP="%s"\nEN=%s\n' "${TO:-600}" "${CY:-600}" "${DP:-600 0 900}" "$EN" > "$SAVE"
+  tmp=$(mktemp "$RT/state.XXXXXX") || return 1
+  printf 'TO=%s\nCY=%s\nDP=%s\nEN=%s\n' "${TO:-600}" "${CY:-600}" "${DP:-600 0 900}" "$EN" > "$tmp"
+  mv -f -- "$tmp" "$SAVE"
   xset s off 2>/dev/null; xset -dpms 2>/dev/null
-  command -v systemd-inhibit >/dev/null 2>&1 && \
+  if command -v systemd-inhibit >/dev/null 2>&1; then
     setsid systemd-inhibit --what=idle:sleep --who=mr-awake --why="Keep awake is on" --mode=block sleep infinity >/dev/null 2>&1 &
+  fi
   command -v xfconf-query >/dev/null 2>&1 && xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/presentation-mode -n -t bool -s true 2>/dev/null
   note "Keep awake ON" "Screen and system stay on"
 }
 off() {
   is_on || return 0
-  . "$SAVE"
-  pkill -f "$TAG" 2>/dev/null
-  xset s "${TO:-600}" "${CY:-600}" 2>/dev/null
+  load_state
+  pkill -u "${UID:-$(id -u)}" -f "$TAG" 2>/dev/null || true
+  xset s "$TO" "$CY" 2>/dev/null
   # shellcheck disable=SC2086
-  xset dpms ${DP:-600 0 900} 2>/dev/null; [ "${EN:-1}" = 1 ] && xset +dpms 2>/dev/null
+  xset dpms $DP 2>/dev/null
+  [[ "$EN" == 1 ]] && xset +dpms 2>/dev/null
   command -v xfconf-query >/dev/null 2>&1 && xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/presentation-mode -n -t bool -s false 2>/dev/null
-  rm -f "$SAVE"
+  rm -f -- "$SAVE"
   note "Keep awake OFF" "Normal screen timers restored"
 }
 case "${1:-toggle}" in
-  on) on ;; off) off ;; toggle) if is_on; then off; else on; fi ;;
+  on) on ;;
+  off) off ;;
+  toggle) if is_on; then off; else on; fi ;;
   status) if is_on; then echo on; else echo off; fi ;;
   polybar) if is_on; then echo '%{F#e6c36c}● awake%{F-}'; else echo '%{F#ffffff}○%{F-}'; fi ;;
   *) echo "usage: mr-awake on|off|toggle|status"; exit 2 ;;

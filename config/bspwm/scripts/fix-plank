@@ -1,6 +1,14 @@
 #!/bin/bash
+# Keep one BSPWM node-add watcher per X11 display, even across WM restarts.
+runtime_dir="${XDG_RUNTIME_DIR:-$HOME/.cache}"
+mkdir -p -- "$runtime_dir"
+display="${DISPLAY:-default}"
+safe_display="$(printf '%s' "$display" | tr -c '[:alnum:]_.-' '_')"
+lock_file="$runtime_dir/mr-fix-plank-$safe_display.lock"
+umask 077
+exec 9>"$lock_file"
+flock -n 9 || exit 0
 
-bspc subscribe node_add | while read -r _
-do
+bspc subscribe node_add | while read -r _; do
   xdo raise -N Plank
-done &
+done

@@ -1,7 +1,13 @@
 #!/bin/bash
 # mr-clickaway: close eww panels and "launch"-ed settings windows on a click outside them.
-RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mr-clickaway"; mkdir -p "$RT"
+umask 077
+RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/mr-clickaway"
+[[ ! -L "$RT" ]] || exit 1
+mkdir -p -- "$RT" || exit 1
+chmod 700 -- "$RT" || exit 1
+[[ -d "$RT" && ! -L "$RT" && -O "$RT" ]] || exit 1
 LIST="$RT/float.list"
+LOCK="$RT/float.lock"
 BAR_H=${MR_BAR_H:-60}        # clicks above this y belong to the top bar
 MARGIN=6                     # px of slack around a window
 MIN_AGE_MS=600               # never close a window in its first 0.6 s
@@ -9,15 +15,21 @@ EWW_NAMES="main system-menu tips powermenu player"
 now_ms() { date +%s%N | cut -c1-13; }
 
 inside() {   # inside <px> <py> <window-id>
-  local px=$1 py=$2 id=$3 X Y WIDTH HEIGHT
-  eval "$(xdotool getwindowgeometry --shell "$id" 2>/dev/null)" || return 1
-  [ -n "${WIDTH:-}" ] || return 1
+  local px=$1 py=$2 id=$3 geometry X Y WIDTH HEIGHT
+  [[ "$px" =~ ^[0-9]+$ && "$py" =~ ^[0-9]+$ && "$id" =~ ^[0-9]+$ ]] || return 1
+  geometry=$(xdotool getwindowgeometry --shell "$id" 2>/dev/null) || return 1
+  X=$(printf '%s\n' "$geometry" | awk -F= '$1=="X" {print $2; exit}')
+  Y=$(printf '%s\n' "$geometry" | awk -F= '$1=="Y" {print $2; exit}')
+  WIDTH=$(printf '%s\n' "$geometry" | awk -F= '$1=="WIDTH" {print $2; exit}')
+  HEIGHT=$(printf '%s\n' "$geometry" | awk -F= '$1=="HEIGHT" {print $2; exit}')
+  [[ "$X" =~ ^-?[0-9]+$ && "$Y" =~ ^-?[0-9]+$ && "$WIDTH" =~ ^[0-9]+$ && "$HEIGHT" =~ ^[0-9]+$ ]] || return 1
   [ "$px" -ge $((X-MARGIN)) ] && [ "$px" -le $((X+WIDTH+MARGIN)) ] && \
   [ "$py" -ge $((Y-MARGIN)) ] && [ "$py" -le $((Y+HEIGHT+MARGIN)) ]
 }
 
 handle_click() {
-  local px=$1 py=$2 name w ids active any=0 hit=0 id ts pid keep now
+  local px=$1 py=$2 name w ids active any=0 hit=0 id ts pid keep now list_tmp
+  [[ "$px" =~ ^[0-9]+$ && "$py" =~ ^[0-9]+$ && "$BAR_H" =~ ^[0-9]+$ ]] || return 0
   [ "$py" -lt "$BAR_H" ] && return
 
   # 1. eww panels: dashboard, system centre, power menu, player
@@ -32,13 +44,16 @@ handle_click() {
   if [ "$any" = 1 ] && [ "$hit" = 0 ]; then "$HOME/.config/eww/closeall" >/dev/null 2>&1; fi
 
   # 2. settings windows opened through System-Menu/scripts/launch
-  [ -s "$LIST" ] || return
+  # Share the writer lock so a new window cannot be lost during list replacement.
+  exec 8>"$LOCK"
+  flock 8 || { exec 8>&-; return 1; }
+  [ -s "$LIST" ] && [ ! -L "$LIST" ] || { flock -u 8; exec 8>&-; return 0; }
   now=$(now_ms)
-  : > "$LIST.new"
+  list_tmp=$(mktemp "$RT/float.list.XXXXXX") || { flock -u 8; exec 8>&-; return 1; }
   while read -r id ts pid; do
-    [ -n "$id" ] || continue
+    [[ "$id" =~ ^[0-9]+$ && "$ts" =~ ^[0-9]+$ && ( -z "$pid" || "$pid" =~ ^[0-9]+$ ) ]] || continue
     xprop -id "$id" WM_CLASS >/dev/null 2>&1 || continue            # gone: forget it
-    if [ $((now - ts)) -lt $MIN_AGE_MS ]; then echo "$id $ts $pid" >> "$LIST.new"; continue; fi
+    if [ $((now - ts)) -lt $MIN_AGE_MS ]; then echo "$id $ts $pid" >> "$list_tmp"; continue; fi
     keep=0
     if inside "$px" "$py" "$id"; then keep=1
     elif [ -n "$pid" ]; then
@@ -46,9 +61,11 @@ handle_click() {
         inside "$px" "$py" "$w" && { keep=1; break; }
       done
     fi
-    if [ "$keep" = 1 ]; then echo "$id $ts $pid" >> "$LIST.new"; else bspc node "$id" -c 2>/dev/null; fi
+    if [ "$keep" = 1 ]; then echo "$id $ts $pid" >> "$list_tmp"; else bspc node "$id" -c 2>/dev/null; fi
   done < "$LIST"
-  mv -f "$LIST.new" "$LIST"
+  mv -f -- "$list_tmp" "$LIST"
+  flock -u 8
+  exec 8>&-
 }
 
 if [ "${1:-}" = "--click" ]; then handle_click "$2" "$3"; exit 0; fi

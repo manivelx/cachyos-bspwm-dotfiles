@@ -1,57 +1,69 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-if [[ $1 == "--length" ]]; then
-    playerctl metadata mpris:length              
+if [[ "${1:-}" == "--length" ]]; then
+    playerctl metadata mpris:length
 fi
 
-if [[ $1 == "--open" ]]; then
-    URL=$(playerctl metadata xesam:url)
+if [[ "${1:-}" == "--open" ]]; then
+    URL="$(playerctl metadata xesam:url)"
     echo "$URL?go=1&utm_medium=desktop"
 fi
 
-if [[ $1 == "--artist" ]]; then
+if [[ "${1:-}" == "--artist" ]]; then
    "$HOME/.config/eww/Player/scripts/music-artist"
 fi
 
-if [[ $1 == "--length-time" ]]; then
+if [[ "${1:-}" == "--length-time" ]]; then
    "$HOME/.config/eww/Player/scripts/music-length"
 fi
 
-if [[ $1 == "--length-info" ]]; then
+if [[ "${1:-}" == "--length-info" ]]; then
    "$HOME/.config/eww/Player/scripts/music-length-info"
 fi
 
-if [[ $1 == "--cover" ]]; then
+if [[ "${1:-}" == "--cover" ]]; then
    "$HOME/.config/eww/Player/scripts/music-art"
 fi
 
-if [[ $1 == "--album" ]]; then
+if [[ "${1:-}" == "--album" ]]; then
    "$HOME/.config/eww/Player/scripts/music-album"
 fi
 
-if [[ $1 == "--current-volume" ]]; then
-   VOLUME=$(playerctl volume)
-   echo $(python -c "print(float("$VOLUME")*100)")
+if [[ "${1:-}" == "--current-volume" ]]; then
+   VOLUME="$(playerctl volume 2>/dev/null)" || exit 0
+   if [[ "$VOLUME" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+      LC_ALL=C awk -v volume="$VOLUME" 'BEGIN { printf "%.0f\n", volume * 100 }'
+   fi
 fi
 
-if [[ $1 == "--volume" ]]; then
-   CURRENT_VOLUME=$2
-   NOW_VOLUME=$(python -c "print(float($CURRENT_VOLUME)/100)")
+if [[ "${1:-}" == "--volume" ]]; then
+   CURRENT_VOLUME="${2:-}"
+   if [[ ! "$CURRENT_VOLUME" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+      printf 'Invalid volume value; expected a number from 0 to 100.\n' >&2
+      exit 2
+   fi
+   NOW_VOLUME="$(LC_ALL=C awk -v volume="$CURRENT_VOLUME" 'BEGIN {
+      if (volume < 0 || volume > 100) exit 1
+      printf "%.6f\n", volume / 100
+   }')" || {
+      printf 'Invalid volume value; expected a number from 0 to 100.\n' >&2
+      exit 2
+   }
    playerctl volume "$NOW_VOLUME"
 fi
 
-if [[ $1 == "--shuffle" ]]; then
-   if [[ $(playerctl shuffle) == "On" ]]; then
+if [[ "${1:-}" == "--shuffle" ]]; then
+   if [[ "$(playerctl shuffle)" == "On" ]]; then
       playerctl shuffle off
    else
       playerctl shuffle On
    fi
 fi
 
-if [[ $1 == "--current-pos" ]]; then
+if [[ "${1:-}" == "--current-pos" ]]; then
    playerctl position --format '{{ duration(position) }}'
 fi
 
-if [[ $1 == "--launch-lyrics" ]]; then
+if [[ "${1:-}" == "--launch-lyrics" ]]; then
    eww open --toggle lyrics
 fi

@@ -1,37 +1,37 @@
 #!/bin/bash
+set -Eeuo pipefail
 
-# A script to toggle between various desktop layouts for bspwm, intended to be used for my polybar module.
+# Cycle layouts and update the Polybar indicator only after bsp-layout succeeds.
+state_file="$HOME/.config/bspwm/scripts/current-layout"
+[[ -f "$state_file" && ! -L "$state_file" ]] || {
+  printf 'switch-layouts: missing or unsafe layout state file: %s\n' "$state_file" >&2
+  exit 1
+}
+command -v bsp-layout >/dev/null 2>&1 || {
+  printf '%s\n' 'switch-layouts: bsp-layout is not installed.' >&2
+  exit 127
+}
 
-CURRENT=$(cat $HOME/.config/bspwm/scripts/current-layout)
+# Serialize clicks and keep the state file update atomic.
+exec 9>"${state_file}.lock"
+flock 9
 
-# Switch layouts
+IFS= read -r current < "$state_file" || current=""
+case "$current" in
+  '[~]')   layout=tiled;   next='[=]' ;;
+  '[=]')   layout=monocle; next='[M]' ;;
+  '[M]')   layout=grid;    next='[ | ]' ;;
+  '[ | ]') layout=wide;    next='[_]' ;;
+  '[_]')   layout=even;    next='[~]' ;;
+  *)
+    printf 'switch-layouts: unknown current layout marker: %s\n' "$current" >&2
+    exit 1
+    ;;
+esac
 
-# Tiled
-if [[ $CURRENT == "[~]" ]]; then
-        bsp-layout set tiled
-        echo "[=]" > $HOME/.config/bspwm/scripts/current-layout
-fi
-
-# Monocle
-if [[ $CURRENT == "[=]" ]]; then
-        bsp-layout set monocle
-        echo "[M]" > $HOME/.config/bspwm/scripts/current-layout
-fi
-
-# Grid
-if [[ $CURRENT == "[M]" ]]; then
-        bsp-layout set grid
-        echo "[ | ]" > $HOME/.config/bspwm/scripts/current-layout
-fi
-
-# Wide
-if [[ $CURRENT == "[ | ]" ]]; then
-        bsp-layout set wide
-        echo "[_]" > $HOME/.config/bspwm/scripts/current-layout
-fi
-
-# Even
-if [[ $CURRENT == "[_]" ]]; then
-        bsp-layout set even
-        echo "[~]" > $HOME/.config/bspwm/scripts/current-layout
-fi
+bsp-layout set "$layout"
+tmp="$(mktemp "${state_file}.XXXXXX")"
+trap 'rm -f -- "$tmp"' EXIT
+printf '%s\n' "$next" > "$tmp"
+chmod --reference="$state_file" "$tmp" 2>/dev/null || chmod 0644 "$tmp"
+mv -f -- "$tmp" "$state_file"

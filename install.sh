@@ -22,7 +22,8 @@ Usage:
   bash install.sh --help
 
 Backups are retained under ~/.local/state/cachyos-bspwm-dotfiles/backups.
-The installer does not edit boot, kernel, GPU driver, GRUB, EDID, or SDDM.
+The installer does not edit boot, kernel, GPU driver, GRUB, EDID, or unrelated services.
+By default it selects the bundled Orbital SDDM theme; use --no-orbital-sddm to leave SDDM unchanged.
 USAGE
 }
 
@@ -46,7 +47,8 @@ if [[ "$MODE" == rollback ]]; then
   [[ -r "$latest" ]] || { echo "No install record found at $STATE"; exit 1; }
   manifest="$(<"$latest")"
   [[ -r "$manifest" ]] || { echo "Install record is missing: $manifest"; exit 1; }
-  while IFS=$'\t' read -r dest src; do
+  stamp="$(basename "$manifest" .tsv)"
+  while IFS="$(printf '\011')" read -r dest src; do
     [[ -n "${dest:-}" && -n "${src:-}" ]] || continue
     expected="$ROOT/$src"
     managed=0
@@ -78,7 +80,6 @@ if [[ "$MODE" == rollback ]]; then
   if [[ -s "$STATE/dconf-plank.original.ini" ]] && command -v dconf >/dev/null; then
     dconf load /net/launchpad/plank/ < "$STATE/dconf-plank.original.ini" || echo "Could not restore Plank settings automatically."
   fi
-  stamp="$(basename "$manifest" .tsv)"
   accent_backup="$STATE/backups/$stamp/gsettings-accent.original"
   if [[ -r "$accent_backup" ]] && command -v gsettings >/dev/null; then
     original_accent="$(<"$accent_backup")"
@@ -89,31 +90,21 @@ if [[ "$MODE" == rollback ]]; then
       gsettings reset org.gnome.desktop.interface accent-color || echo "Could not reset GNOME accent color automatically."
     fi
   fi
-  if [[ -r "$STATE/sddm-orbital/latest" ]]; then bash "$ROOT/scripts/install-sddm-orbital.sh" --rollback; fi
+  sddm_marker="$STATE/backups/$stamp/sddm-orbital-backup-path"
+  if [[ -r "$sddm_marker" && -r "$STATE/sddm-orbital/latest" ]]; then
+    expected_sddm="$(<"$sddm_marker")"
+    current_sddm="$(<"$STATE/sddm-orbital/latest")"
+    if [[ -n "$expected_sddm" && "$current_sddm" == "$expected_sddm" ]]; then
+      bash "$ROOT/scripts/install-sddm-orbital.sh" --rollback
+    else
+      echo "Left SDDM unchanged because its state changed after this install."
+    fi
+  fi
   echo "Rollback finished. Backups are retained."
   exit 0
 fi
 
-packages=(
-  alacritty base-devel bibata-cursor-theme blueman
-  bspwm curl dconf dunst feh fish fontconfig git
-  gtk3 gtk4 jq kitty networkmanager nm-connection-editor noto-fonts
-  noto-fonts-emoji otf-font-awesome paru papirus-icon-theme picom
-  plank playerctl polkit-gnome rofi sxhkd thunar thunar-archive-plugin thunar-volman tumbler
-  ttf-jetbrains-mono-nerd xcape xdotool xorg-server xorg-xinput
-  xorg-xprop xorg-xrandr xorg-xset xorg-xsetroot xsecurelock xclip quickshell sddm
-  xfce4-power-manager xfce4-settings wmctrl brightnessctl pamixer
-  pavucontrol qt5ct qt6ct conky polybar python python-pip starship firefox kate vlc
-  bluez bluez-utils wireplumber pipewire-pulse libnotify xdg-utils xdg-user-dirs
-  chromium kdeconnect maim btop xdo python-requests python-pytz
-  cava chatgpt-bin flameshot jgmenu mate-polkit micro mpv mullvad-browser-bin
-  power-profiles-daemon ttf-dejavu ttf-liberation ttf-meslo-nerd ttf-nerd-fonts-symbols
-  vlc-plugins-all yt-dlp yt-dlp-ejs
-)
-aur_packages=(
-  ab-download-manager-bin bspwm-rounded-corners-git eww glava papirus-folders
-  ttf-google-fonts-typewolf ttf-readex-pro visual-studio-code-bin xqp
-)
+source "$ROOT/scripts/packages.sh"
 
 if [[ "$MODE" == dry-run ]]; then
   printf 'Dry run. Repository: %s\n' "$ROOT"
@@ -126,9 +117,51 @@ fi
 
 [[ "$(uname -s)" == Linux && -x "$(command -v pacman || true)" ]] || { echo "This installer requires CachyOS/Arch Linux and pacman." >&2; exit 1; }
 if [[ "$WITH_PACKAGES" == 1 ]]; then
-  sudo pacman -S --needed "${packages[@]}"
-  if ! command -v paru >/dev/null; then sudo pacman -S --needed paru; fi
-  paru -S --needed "${aur_packages[@]}"
+  # This fork replaces stock bspwm; never let paru silently choose which one to remove.
+  if [[ " ${packages[*]} " == *" bspwm "* && " ${aur_packages[*]} " == *" bspwm-rounded-corners-git "* ]]; then
+    echo "Package conflict requires an owner decision: choose stock bspwm or bspwm-rounded-corners-git." >&2
+    exit 1
+  fi
+
+  # Do not let one unavailable sync-repository name abort the complete transaction.
+  sync_packages=()
+  missing_sync_packages=()
+  for package in "${packages[@]}"; do
+    if pacman -Si -- "$package" >/dev/null 2>&1; then
+      sync_packages+=("$package")
+    else
+      missing_sync_packages+=("$package")
+    fi
+  done
+
+  if (( ${#missing_sync_packages[@]} )); then
+    printf 'WARNING: unavailable from configured pacman repositories (skipped): %s\n' "${missing_sync_packages[*]}" >&2
+  fi
+  if (( ${#sync_packages[@]} )); then
+    sudo pacman -S --needed "${sync_packages[@]}"
+  fi
+
+  if ! command -v paru >/dev/null; then
+    echo "paru is required to install AUR packages but is not available." >&2
+    exit 1
+  fi
+
+  aur_available=()
+  missing_aur_packages=()
+  for package in "${aur_packages[@]}"; do
+    if paru -Si -- "$package" >/dev/null 2>&1; then
+      aur_available+=("$package")
+    else
+      missing_aur_packages+=("$package")
+    fi
+  done
+  if (( ${#missing_aur_packages[@]} )); then
+    printf 'WARNING: unavailable from configured repositories/AUR (skipped): %s\n' "${missing_aur_packages[*]}" >&2
+  fi
+
+  if (( ${#aur_available[@]} )); then
+    paru -S --needed "${aur_available[@]}"
+  fi
 fi
 
 mkdir -p "$STATE/backups/$STAMP"
@@ -145,8 +178,9 @@ printf '%s\n' "$manifest" > "$latest"
 place_link() {
   local src="$1" dest="$2" expected rel backup
   expected="$ROOT/$src"
+  # An identical pre-existing symlink is part of the user's baseline.
+  # This install did not create it, so its rollback must leave it in place.
   if [[ -L "$dest" && "$(readlink -- "$dest")" == "$expected" ]]; then
-    printf '%s\t%s\n' "$dest" "$src" >> "$manifest"
     return
   fi
   mkdir -p -- "$(dirname -- "$dest")"
@@ -165,8 +199,9 @@ place_link() {
 place_rendered() {
   local src="$1" dest="$2" rel backup
   mkdir -p -- "$(dirname -- "$dest")"
+  # An identical pre-existing file is user data, not a file created by this run.
+  # Do not add it to the rollback manifest or rollback could delete it.
   if [[ -f "$dest" ]] && cmp -s "$dest" <(sed "s|@HOME@|$HOME_DIR|g" "$ROOT/$src"); then
-    printf '%s\t@rendered:%s\n' "$dest" "$src" >> "$manifest"
     return
   fi
   if [[ -e "$dest" || -L "$dest" ]]; then
@@ -181,10 +216,34 @@ place_rendered() {
   echo "Installed portable settings at $dest"
 }
 
+# Runtime state must be a per-user file, never a symlink into the Git checkout.
+# Existing state is preserved; old managed symlinks are detached with their
+# current contents before applications can write to them.
+place_runtime_state() {
+  local src="$1" dest="$2" expected target tmp
+  expected="$ROOT/$src"
+  mkdir -p -- "$(dirname -- "$dest")"
+
+  if [[ -L "$dest" ]]; then
+    target="$(readlink -f -- "$dest" 2>/dev/null || true)"
+    if [[ "$target" == "$expected" ]]; then
+      tmp="$(mktemp "${dest}.runtime.XXXXXX")"
+      cp -L -- "$dest" "$tmp"
+      mv -f -- "$tmp" "$dest"
+      echo "Detached runtime state from repository: $dest"
+    else
+      echo "Preserved unrelated runtime-state symlink: $dest"
+    fi
+  elif [[ ! -e "$dest" ]]; then
+    cp -- "$expected" "$dest"
+    echo "Initialized runtime state: $dest"
+  fi
+}
+
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
   case "$rel" in
-    config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf|config/jgmenu/prepend.csv|config/flameshot/flameshot.ini|config/autostart/com.abdownloadmanager.desktop) continue ;;
+    config/qt5ct/qt5ct.conf|config/qt6ct/qt6ct.conf|config/jgmenu/prepend.csv|config/flameshot/flameshot.ini|config/autostart/com.abdownloadmanager.desktop|config/eww/Player/status/eq-status|config/eww/Player/status/ly-status|config/eww/Player/status/vz-status|config/eww/System-Menu/scripts/tips/tips-lock|config/polybar/scripts/tray-status) continue ;;
   esac
   place_link "$rel" "$HOME_DIR/.config/${rel#config/}"
 done < <(find "$ROOT/config" -type f -print0 | sort -z)
@@ -193,6 +252,12 @@ place_rendered config/qt6ct/qt6ct.conf "$HOME_DIR/.config/qt6ct/qt6ct.conf"
 place_rendered config/jgmenu/prepend.csv "$HOME_DIR/.config/jgmenu/prepend.csv"
 place_rendered config/flameshot/flameshot.ini "$HOME_DIR/.config/flameshot/flameshot.ini"
 place_rendered config/autostart/com.abdownloadmanager.desktop "$HOME_DIR/.config/autostart/com.abdownloadmanager.desktop"
+
+place_runtime_state config/eww/Player/status/eq-status "$HOME_DIR/.config/eww/Player/status/eq-status"
+place_runtime_state config/eww/Player/status/ly-status "$HOME_DIR/.config/eww/Player/status/ly-status"
+place_runtime_state config/eww/Player/status/vz-status "$HOME_DIR/.config/eww/Player/status/vz-status"
+place_runtime_state config/eww/System-Menu/scripts/tips/tips-lock "$HOME_DIR/.config/eww/System-Menu/scripts/tips/tips-lock"
+place_runtime_state config/polybar/scripts/tray-status "$HOME_DIR/.config/polybar/scripts/tray-status"
 
 while IFS= read -r -d '' file; do
   rel="${file#"$ROOT"/}"
@@ -221,10 +286,6 @@ for font in "$ROOT"/assets/fonts/icons/*.ttf; do
   place_link "${font#"$ROOT"/}" "$HOME_DIR/.local/share/fonts/MR-Desktop-Icons/$(basename "$font")"
 done
 
-# Render Qt color-scheme path for this account (tracked source remains portable).
-for qtconf in "$HOME_DIR/.config/qt5ct/qt5ct.conf" "$HOME_DIR/.config/qt6ct/qt6ct.conf"; do
-  : # Rendered at install time by place_rendered below.
-done
 if command -v dconf >/dev/null; then
   if [[ ! -e "$STATE/dconf-plank.original.ini" ]]; then dconf dump /net/launchpad/plank/ > "$STATE/dconf-plank.original.ini" || true; fi
   dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini" || echo "Could not apply Plank settings automatically."
@@ -238,4 +299,14 @@ echo
 echo "Install complete. Sign out and select BSPWM in SDDM to start the session."
 echo "Rollback with: bash \"$ROOT/install.sh\" --rollback"
 echo "Existing configs and dconf snapshots remain in: $STATE/backups/$STAMP"
-if [[ "$WITH_SDDM_ORBITAL" == 1 ]]; then bash "$ROOT/scripts/install-sddm-orbital.sh" --apply; fi
+if [[ "$WITH_SDDM_ORBITAL" == 1 ]]; then
+  sddm_latest="$STATE/sddm-orbital/latest"
+  sddm_before=""
+  [[ -r "$sddm_latest" ]] && sddm_before="$(<"$sddm_latest")"
+  bash "$ROOT/scripts/install-sddm-orbital.sh" --apply
+  sddm_after=""
+  [[ -r "$sddm_latest" ]] && sddm_after="$(<"$sddm_latest")"
+  if [[ -n "$sddm_after" && "$sddm_after" != "$sddm_before" ]]; then
+    printf '%s\n' "$sddm_after" > "$backup_dir/sddm-orbital-backup-path"
+  fi
+fi
