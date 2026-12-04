@@ -50,14 +50,14 @@ if command -v python3 >/dev/null 2>&1; then
         if PYTHONPYCACHEPREFIX="$tmp_home/pycache" python3 -m py_compile "$file"; then
           ((checked+=1))
         else
-          printf 'FAIL python3 -m py_compile: %s\\n' "$file"
+          printf 'FAIL python3 -m py_compile: %s\n' "$file"
           failed=1
         fi
         ;;
     esac
   done < <(find "$ROOT" -type f -not -path "$ROOT/.git/*" -print0)
 else
-  printf 'SKIP: python3 is not installed.\\n'
+  printf 'SKIP: python3 is not installed.\n'
   ((skipped+=1))
 fi
 
