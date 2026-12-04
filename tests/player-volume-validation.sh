@@ -24,27 +24,41 @@ script="$HOME/.config/eww/Player/scripts/player"
 pwned="$tmp/PWNED"
 payload="0) or __import__('os').system('touch $pwned') or (0"
 
-if "$script" --volume "$payload" 2>/dev/null; then
-  printf 'FAIL: malicious volume input was accepted.\n' >&2
-  exit 1
-else
-  status=$?
+expect_invalid_volume() {
+  local label="$1" value="$2" status=0
+  : > "$tmp/stdout"
+  : > "$tmp/stderr"
+  if "$script" --volume "$value" >"$tmp/stdout" 2>"$tmp/stderr"; then
+    printf 'FAIL: %s was accepted.\n' "$label" >&2
+    return 1
+  else
+    status=$?
+  fi
   [[ "$status" -eq 2 ]] || {
-    printf 'FAIL: malicious input returned status %s, expected 2.\n' "$status" >&2
-    exit 1
+    printf 'FAIL: %s returned status %s, expected 2.\n' "$label" "$status" >&2
+    return 1
   }
-fi
+  [[ ! -s "$tmp/stdout" ]] || {
+    printf 'FAIL: %s unexpectedly wrote to stdout.\n' "$label" >&2
+    return 1
+  }
+  printf '%s\n' 'Invalid volume value; expected a number from 0 to 100.' > "$tmp/expected-stderr"
+  cmp -s "$tmp/expected-stderr" "$tmp/stderr" || {
+    printf 'FAIL: %s produced incorrect stderr or newline formatting.\n' "$label" >&2
+    diff -u "$tmp/expected-stderr" "$tmp/stderr" >&2 || true
+    return 1
+  }
+  printf 'PASS: %s is rejected with exact error text and newline.\n' "$label"
+}
+
+expect_invalid_volume "malicious non-numeric input" "$payload"
 [[ ! -e "$pwned" ]] || {
   printf 'FAIL: malicious volume input executed a command.\n' >&2
   exit 1
 }
-printf 'PASS: non-numeric volume input is rejected without execution.\n'
+printf 'PASS: malicious volume input did not execute a command.\n'
 
-if "$script" --volume 101 2>/dev/null; then
-  printf 'FAIL: out-of-range volume input was accepted.\n' >&2
-  exit 1
-fi
-printf 'PASS: out-of-range volume input is rejected.\n'
+expect_invalid_volume "out-of-range input" 101
 
 : > "$PLAYERCTL_LOG"
 "$script" --volume 50.5
