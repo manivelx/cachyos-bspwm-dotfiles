@@ -3,12 +3,15 @@
 umask 077
 RT="${XDG_RUNTIME_DIR:-$HOME/.cache}/mr-awake-${USER:-$(id -un)}"
 SAVE="$RT/state"
-LEGACY_SAVE="/tmp/mr-awake-${USER:-$(id -un)}/state"
+LEGACY_DIR="/tmp/mr-awake-${USER:-$(id -un)}"
+LEGACY_SAVE="$LEGACY_DIR/state"
 TAG='systemd-inhibit --what=idle:sleep --who=mr-awake'
 
-# Migrate an active state from older versions that used /tmp when XDG_RUNTIME_DIR
-# was unavailable. State is parsed as data below; it is never sourced as shell.
-if [[ -z "${XDG_RUNTIME_DIR:-}" && ! -e "$SAVE" && -f "$LEGACY_SAVE" && ! -L "$LEGACY_SAVE" ]]; then
+# Migrate only state owned by this user from a real, non-symlinked legacy
+# directory and regular file. State is parsed as data; it is never sourced.
+if [[ -z "${XDG_RUNTIME_DIR:-}" && ! -e "$SAVE" &&
+      -d "$LEGACY_DIR" && ! -L "$LEGACY_DIR" && -O "$LEGACY_DIR" &&
+      -f "$LEGACY_SAVE" && ! -L "$LEGACY_SAVE" && -O "$LEGACY_SAVE" ]]; then
   SAVE="$LEGACY_SAVE"
 fi
 
@@ -57,7 +60,7 @@ on() {
 off() {
   is_on || return 0
   load_state
-  pkill -f "$TAG" 2>/dev/null || true
+  pkill -u "${UID:-$(id -u)}" -f "$TAG" 2>/dev/null || true
   xset s "$TO" "$CY" 2>/dev/null
   # shellcheck disable=SC2086
   xset dpms $DP 2>/dev/null
