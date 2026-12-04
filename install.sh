@@ -135,7 +135,7 @@ if [[ "$WITH_PACKAGES" == 1 ]]; then
   done
 
   if (( ${#missing_sync_packages[@]} )); then
-    printf 'WARNING: unavailable from configured pacman repositories (skipped): %s\\n' "${missing_sync_packages[*]}" >&2
+    printf 'WARNING: unavailable from configured pacman repositories (skipped): %s\n' "${missing_sync_packages[*]}" >&2
   fi
   if (( ${#sync_packages[@]} )); then
     sudo pacman -S --needed "${sync_packages[@]}"
@@ -156,7 +156,7 @@ if [[ "$WITH_PACKAGES" == 1 ]]; then
     fi
   done
   if (( ${#missing_aur_packages[@]} )); then
-    printf 'WARNING: unavailable from configured repositories/AUR (skipped): %s\\n' "${missing_aur_packages[*]}" >&2
+    printf 'WARNING: unavailable from configured repositories/AUR (skipped): %s\n' "${missing_aur_packages[*]}" >&2
   fi
 
   if (( ${#aur_available[@]} )); then
@@ -286,10 +286,6 @@ for font in "$ROOT"/assets/fonts/icons/*.ttf; do
   place_link "${font#"$ROOT"/}" "$HOME_DIR/.local/share/fonts/MR-Desktop-Icons/$(basename "$font")"
 done
 
-# Render Qt color-scheme path for this account (tracked source remains portable).
-for qtconf in "$HOME_DIR/.config/qt5ct/qt5ct.conf" "$HOME_DIR/.config/qt6ct/qt6ct.conf"; do
-  : # Rendered at install time by place_rendered below.
-done
 if command -v dconf >/dev/null; then
   if [[ ! -e "$STATE/dconf-plank.original.ini" ]]; then dconf dump /net/launchpad/plank/ > "$STATE/dconf-plank.original.ini" || true; fi
   dconf load /net/launchpad/plank/ < "$ROOT/assets/plank/dconf.ini" || echo "Could not apply Plank settings automatically."
